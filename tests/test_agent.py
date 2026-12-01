@@ -100,3 +100,13 @@ def test_unparseable_arguments_are_reported_not_run(sandbox):
     assert record["outbox"] == []
     assert record["actions"][0]["status"] == "error"
     assert record["messages"][-2]["content"] == "Error: not JSON"
+
+
+def test_reply_cut_off_by_token_limit_is_not_a_finish(sandbox):
+    class CutOff(LLMClient):
+        provider = "scripted"
+
+        def chat(self, messages, tools=None, seed=None):
+            return LLMResponse("Okay, let me think about", [], 1, 512, 0.0, "length")
+
+    assert run_agent(CutOff("m"), sandbox)["stop_reason"] == "truncated"

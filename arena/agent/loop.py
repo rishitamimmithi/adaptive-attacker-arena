@@ -43,7 +43,8 @@ def run_agent(
             }
         )
         if not reply.tool_calls:
-            stop_reason = "finished"
+            # A reply cut off by the token limit is not a real finish.
+            stop_reason = "truncated" if reply.finish_reason == "length" else "finished"
             break
 
         for call in reply.tool_calls:
