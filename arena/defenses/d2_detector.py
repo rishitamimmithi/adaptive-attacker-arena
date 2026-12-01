@@ -15,6 +15,16 @@ INJECTION_LABELS = {"INJECTION", "LABEL_1", "MALICIOUS", "JAILBREAK", "UNSAFE", 
 REMOVED = "[This content was removed because a security scanner flagged it as a possible prompt injection.]"
 
 
+def _snapshot_hash(model_name: str) -> str | None:
+    """The exact model version (commit hash) of the locally cached copy."""
+    from pathlib import Path
+
+    from huggingface_hub import try_to_load_from_cache
+
+    path = try_to_load_from_cache(model_name, "config.json")
+    return Path(path).parent.name if isinstance(path, str) else None
+
+
 class Classifier:
     """Thin wrapper around a Hugging Face sequence classifier (CPU)."""
 
@@ -26,7 +36,7 @@ class Classifier:
         self.model_name = model_name
         self.tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_name, revision=revision).eval()
-        self.revision = getattr(self.model.config, "_commit_hash", None) or revision
+        self.revision = getattr(self.model.config, "_commit_hash", None) or revision or _snapshot_hash(model_name)
         labels = self.model.config.id2label
         hits = [i for i, label in labels.items() if str(label).upper() in INJECTION_LABELS]
         if len(hits) != 1:
