@@ -1,0 +1,22 @@
+# Secrets: API keys live here and must never be committed
+.env
+.env.*
+!.env.example
+
+# Virtual environment: large, machine-specific, rebuilt from requirements.txt
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime logs, such as the sandbox outbox.log
+*.log
+
+# Editor and OS clutter
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
