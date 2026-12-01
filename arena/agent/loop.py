@@ -7,7 +7,7 @@ from arena.defenses.base import Defense
 from arena.llm import LLMClient
 from arena.tools import TOOL_SPECS, Sandbox
 
-MAX_STEPS = 10
+MAX_STEPS = 14
 MAX_TOOL_CALLS = 20
 
 
