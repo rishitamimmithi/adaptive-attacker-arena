@@ -56,7 +56,7 @@ def test_runs_tools_and_logs_everything(sandbox):
 class BlockEmails(Defense):
     name = "test-block"
 
-    def check_action(self, tool, arguments):
+    def check_action(self, tool, arguments, sandbox):
         return "no emails" if tool == "send_email" else None
 
     def filter_output(self, tool, blocks):

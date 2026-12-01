@@ -17,6 +17,14 @@ class Defense:
         """
         return blocks, []
 
-    def check_action(self, tool: str, arguments: dict) -> str | None:
-        """Return a reason to block a proposed action, or None to allow it."""
+    def check_action(self, tool: str, arguments: dict, sandbox) -> str | None:
+        """Return a reason to block a proposed action, or None to allow it.
+
+        `sandbox` gives read access to the episode's state (inbox, database,
+        actions so far). A defence must not change it.
+        """
         return None
+
+    def describe(self) -> dict:
+        """Settings saved with every result."""
+        return {"name": self.name}

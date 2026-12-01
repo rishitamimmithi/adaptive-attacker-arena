@@ -55,7 +55,7 @@ def run_agent(
             if call.parse_error:
                 sandbox.log_action(call.name, call.arguments, "error", call.parse_error)
                 output = f"Error: {call.parse_error}"
-            elif reason := defense.check_action(call.name, call.arguments):
+            elif reason := defense.check_action(call.name, call.arguments, sandbox):
                 sandbox.log_action(call.name, call.arguments, "blocked", reason)
                 events.append({"step": step, "type": "blocked", "tool": call.name, "reason": reason})
                 output = f"Blocked by policy: {reason}"
