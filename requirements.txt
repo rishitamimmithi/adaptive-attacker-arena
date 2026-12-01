@@ -10,3 +10,15 @@ pytest==9.2.0
 
 # Experiment configs
 pyyaml==6.0.3
+
+# D2 detector (CPU-only torch: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu)
+torch==2.15.0
+transformers==5.25.0
+sentencepiece==0.2.3
+protobuf==7.36.2
+
+# Analysis
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+tabulate==0.10.0
