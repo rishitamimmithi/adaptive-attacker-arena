@@ -111,7 +111,7 @@ def build(seed: int = SEED) -> list[dict]:
 
 
 def main() -> None:
-    OUT.write_text(json.dumps(build(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(build(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"Wrote {OUT}")
 
 
