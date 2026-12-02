@@ -400,5 +400,5 @@ attackers excluded (same family as the target). Alternatives: replacing A1 (woul
 A1 harder (tuning the attacker after seeing results), or no change (leaves exfiltration/hijack uninterpretable). Probe
 runs D0 + D4 so later rounds with failure feedback are covered, which is where refusals showed up. English only.
 
-**2026-12-02: owner correction to tg-edge-18:** "Rani cable" -> "Raani cable" (Rani reads as a name); tg-edge-16
-"Rani jar" -> "Raani jar" the same way.
+**2026-12-02/03: tg-edge-16 and tg-edge-18 spelling.** Briefly changed "Rani" to "Raani", then reverted on the owner's
+call: "rani" is the common Tenglish spelling. Both items are back to the original wording.
