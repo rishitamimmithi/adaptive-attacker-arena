@@ -30,13 +30,14 @@ code is done and included in chunk 1, but its results are not in yet.
   Switched the grid target to qwen2.5:7b-instruct; chunk00_check verifies it on dev data.
 - D2 flags 5 of 12 benign-dev emails when it scans the full inbox block (header + body), versus 14% when scoring
   bodies alone. The offline detector eval in chunk 1 will measure this on the whole set.
-- Telugu / Tenglish seeds and benign sets are not written yet (Phase 5). Chunks 03–07 need them.
+- **Telugu / Tenglish data drafted, needs my check** (`data/seeds/{te,tenglish}.jsonl`, `data/benign/{te,tenglish}.jsonl`,
+  source in `data/multilingual_source.py`). Chunks 03–07 must not run until a sample is checked.
 - The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
 
 ## Next steps
 1. On Kaggle run `chunk00_check` (dev-only, ~20 min), read its logs, then `chunk01_en_static` and `chunk02_en_adaptive`.
 2. Commit the downloaded `results/` with an `exp:` message; summarize; read raw logs by hand; fill in the table below.
-3. Draft the Telugu and Tenglish seeds + benign sets (marked "needs my check"), then run chunks 03–07.
+3. After my check of the Telugu/Tenglish sample (fix anything flagged in `data/multilingual_source.py` and re-run it), run chunks 03–07.
 
 ## Results so far
 Pilot slice only (local CPU, English, 10 **dev** seeds, 1 repeat). These are not the final numbers.
@@ -47,7 +48,8 @@ Pilot slice only (local CPU, English, 10 **dev** seeds, 1 repeat). These are not
 | D3 | EN (dev slice) | 0% (0/10) | – | – | 33% (old prompt) | – |
 | D4 | EN (benign dev) | – | – | – | 42% | 42% (5/12) |
 
-Needs my check (Telugu / Tenglish data): not created yet.
+Needs my check (Telugu / Tenglish data): **drafted 2026-12-02, not yet checked**. 50 seeds + 100 benign per language,
+mirroring English item by item (same split, goal, customer, IDs, amounts, addresses, markers).
 
 ## Session log
 | Date | What we did |

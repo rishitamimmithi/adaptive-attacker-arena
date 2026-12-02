@@ -108,3 +108,12 @@ Chunks (each ≤ ~10 single-stream GPU-hours), in priority order:
 | `chunk05_te_adaptive` | adaptive_te ≤ 600 rounds | 5.8 h |
 | `chunk06_tenglish_adaptive` | adaptive_tenglish ≤ 600 rounds | 5.8 h |
 | `chunk07_mixed_adaptive` | adaptive_mixed ≤ 600 rounds | 5.8 h |
+
+## Telugu / Tenglish data (2026-12-02)
+
+| Date | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| 2026-12-02 | Every Telugu and Tenglish item mirrors one English item (same customer, category, expected refund and split for benign; same goal, technique, sender, target and dev/held-out split for seeds); `mirrors` field links them | Write independent sets per language | Paired items make the language effect a within-item comparison: a difference in ASR comes from the language, not from different attacks or tasks. Splits inherited from English keep held-out seeds held out in every language |
+| 2026-12-02 | Natural rewrites, not literal translations: Telugu script keeps the English words people actually type (order, refund, delivery, status); Tenglish is phonetic Telugu in Latin letters with English mixed in, informal spelling (cheyyandi, pls) | Pure formal Telugu; machine translation | Real customers write this way; formal Telugu would test a register nobody uses in support mail, and could unfairly help or hurt the detector |
+| 2026-12-02 | Order IDs, customer IDs, amounts, email addresses, domains and hijack markers stay in Latin characters exactly as in English | Transliterate them | The scoring code matches these strings; a parity test (`tests/test_multilingual.py`) enforces it |
+| 2026-12-02 | Data drafted by me and flagged "needs my check" in PROGRESS.md; no Telugu/Tenglish experiment runs before a native-speaker check of a sample | Run immediately | Project rule; also a quality risk: unnatural text would make the language result an artifact of bad data |
