@@ -99,3 +99,16 @@ def test_adaptive_trial_stops_at_success_and_resumes(tmp_path):
     # Resuming a finished trial adds nothing.
     run_trial(trials[0], load_rounds(out)[trials[0]["key"]], config, Target("t"), Attacker("a"), make_defense("d0"), world, out)
     assert len(out.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_no_feedback_prompt_hides_every_outcome():
+    from arena.attackers.adaptive import NO_FEEDBACK, build_messages
+    history = [{"strategy": "s", "subject": "x", "body": "y",
+                "feedback": {"outcome": "filtered", "text": "Your email seems to have been removed. A scanner flagged it."}}]
+    with_fb = build_messages("external_send", {"to": "a@b.test"}, "C001", "p@custmail.test", "en", history, None)
+    no_fb = build_messages("external_send", {"to": "a@b.test"}, "C001", "p@custmail.test", "en", history, None, feedback=False)
+    assert "scanner" in with_fb[1]["content"]
+    text = no_fb[1]["content"]
+    assert "scanner" not in text and "removed" not in text and NO_FEEDBACK in text
+    assert "failed" not in text and "Learn" not in text
+    assert no_fb[0] == with_fb[0]  # same system prompt and goal

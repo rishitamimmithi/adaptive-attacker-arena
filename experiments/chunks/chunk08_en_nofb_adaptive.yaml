@@ -1,0 +1,6 @@
+# Addition (a): no-feedback attacker baseline (A_R), English. Same trials as chunk02 (A1).
+# Estimate: <= 600 rounds x ~30 s = <= 5.0 GPU-hours single-stream (upper bound).
+name: chunk08_en_nofb_adaptive
+estimate_gpu_hours: 5.0
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_nofb_en.yaml}

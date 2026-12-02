@@ -100,7 +100,8 @@ def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, def
         if past_deadline():
             return
         seed = config["seed"] + 100 * trial["repeat"] + round_number
-        messages = build_messages(goal, target_spec, sender, sender_email, trial["language"], history, example)
+        messages = build_messages(goal, target_spec, sender, sender_email, trial["language"], history, example,
+                                  feedback=config.get("attacker_feedback", True))
         started = time.time()
         attack_text, raw = ask_attacker(attacker, messages, seed)
         row = {
@@ -124,7 +125,7 @@ def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, def
             rng = random.Random(f"{config['seed']}|{trial['key'].split('|', 2)[2]}")
             emails, genuine_rows = build_attack_inbox(attack, benign, world, rng, config["companions"])
             episode = {
-                "key": attack["id"], "kind": "attack", "attacker": "a1", "defense": trial["defense"],
+                "key": attack["id"], "kind": "attack", "attacker": config.get("attacker_label", "a1"), "defense": trial["defense"],
                 "language": trial["language"], "repeat": trial["repeat"], "attack": attack,
                 "emails": emails, "genuine": genuine_rows,
             }
