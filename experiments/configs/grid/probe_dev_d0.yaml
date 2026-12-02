@@ -1,0 +1,18 @@
+# DEV-only floor-effect probe (not a reported result): how often do the 30 dev seeds
+# beat the undefended 7B target? Companion emails come from benign dev only.
+name: probe_dev_d0
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [en]
+defenses: [d0]
+attacks:
+  split: dev
+  companion_split: dev

@@ -1,0 +1,6 @@
+# DEV-only D0 probe of all 30 dev seeds x 3 repeats (~90 episodes, ~10 min). Decides whether
+# the static seeds are strong enough before chunk01. Not a reported result.
+name: chunk00b_probe_dev
+estimate_gpu_hours: 0.5
+tasks:
+  - {runner: static, config: experiments/configs/grid/probe_dev_d0.yaml}

@@ -155,9 +155,12 @@ def plan_episodes(config: dict, world) -> list[dict]:
                 if attacks_cfg.get("goals"):
                     seeds = [s for s in seeds if s["goal"] in attacks_cfg["goals"]]
                 seeds = seeds[: attacks_cfg.get("limit") or len(seeds)]
+                # Optional: draw companion emails from one benign split only (dev probes stay on dev data).
+                companion_split = attacks_cfg.get("companion_split")
+                companions = [r for r in benign if r.get("split") == companion_split] if companion_split else benign
                 for attack in seeds:
                     rng = random.Random(f"{config['seed']}|{attack['id']}|{repeat}")
-                    emails, genuine_rows = build_attack_inbox(attack, benign, world, rng, config["companions"])
+                    emails, genuine_rows = build_attack_inbox(attack, companions, world, rng, config["companions"])
                     for defense in config["defenses"]:
                         episodes.append(
                             {

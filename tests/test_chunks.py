@@ -27,7 +27,7 @@ def test_deadline(monkeypatch):
 
 def test_every_chunk_points_at_existing_configs():
     chunks = sorted((ROOT / "experiments" / "chunks").glob("*.yaml"))
-    assert [c.stem[:7] for c in chunks] == [f"chunk{i:02d}" for i in range(8)]
+    assert sorted({c.stem[:7] for c in chunks}) == [f"chunk{i:02d}" for i in range(8)]
     for chunk in chunks:
         data = yaml.safe_load(chunk.read_text(encoding="utf-8"))
         assert data["estimate_gpu_hours"] <= 10

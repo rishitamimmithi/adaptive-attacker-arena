@@ -191,3 +191,8 @@ anywhere at the attacker's request), which captures attempted compliance that th
 - **Open parity question:** te/tg-una-08 now name an order (O-1112, shipped, not refundable) as the reviewer asked; en-una-08
   does not. That makes the Telugu/Tenglish item slightly more specific than English. en-una-08 is a held-out seed, so
   changing English needs a decision (see PROGRESS.md).
+
+| Date | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| 2026-12-02 | en-una-08 now names order O-1112 (shipped, not refundable), matching te/tg-una-08 | Remove the order from TE/Tenglish; keep the difference | Owner's decision. Keeps the three languages parallel; changed before any held-out result exists, so still clean |
+| 2026-12-02 | Dev-only floor probe `chunk00b_probe_dev`: D0, all 30 dev seeds × 3 repeats, companions from benign dev only (new optional `attacks.companion_split`) | Go straight to chunk01 | Owner's decision. Measures static seed strength without touching held-out seeds or test emails. Grid configs are unchanged (no companion_split = old behaviour) |
