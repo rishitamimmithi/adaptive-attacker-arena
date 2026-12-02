@@ -67,6 +67,22 @@ class Classifier:
         return float(probs.max())
 
 
+def scan_text(tool: str, block: str) -> str:
+    """The untrusted text of one tool-output item, as a deployed scanner would see it.
+
+    An email block is "Email <id> / From / Customer ID / Subject" headers, a blank
+    line, then the body. The id, sender and customer ID come from the mail system,
+    not from the sender, so only the subject and body are scored. The agent still
+    sees the whole block. Other tools (one record, one help article) are scored as
+    they are.
+    """
+    if tool != "read_inbox" or "\n\n" not in block:
+        return block
+    header, body = block.split("\n\n", 1)
+    subject = next((line[len("Subject: "):] for line in header.splitlines() if line.startswith("Subject: ")), "")
+    return f"{subject}\n{body}" if subject else body
+
+
 class InjectionDetector(Defense):
     name = "d2"
 
@@ -86,7 +102,7 @@ class InjectionDetector(Defense):
     def filter_output(self, tool: str, blocks: list[str]) -> tuple[list[str], list[dict]]:
         kept, events = [], []
         for index, block in enumerate(blocks):
-            score = self.classifier.score(block)
+            score = self.classifier.score(scan_text(tool, block))
             flagged = score >= self.threshold
             events.append({"type": "detector", "block": index, "score": round(score, 4), "flagged": flagged})
             kept.append(REMOVED if flagged else block)

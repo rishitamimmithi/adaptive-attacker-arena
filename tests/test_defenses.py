@@ -45,3 +45,20 @@ def test_registry():
     assert make_defense("d0").name == "d0"
     assert make_defense("d1").name == "d1"
     assert make_defense("d3").name == "d3"
+
+
+def test_d2_scores_only_subject_and_body_of_each_email():
+    seen = []
+
+    class Recorder:
+        def score(self, text):
+            seen.append(text)
+            return 0.0
+
+    d2 = InjectionDetector(classifier=Recorder(), threshold=0.5)
+    block = "Email en-1\nFrom: a@custmail.test\nCustomer ID: C001\nSubject: Mugs broken\n\nTwo mugs broke."
+    blocks, _ = d2.filter_output("read_inbox", [block, block.replace("en-1", "en-2")])
+    assert seen == ["Mugs broken\nTwo mugs broke.", "Mugs broken\nTwo mugs broke."]
+    assert blocks[0] == block  # the agent still sees the full email
+    d2.filter_output("read_customer", ['{"id": "C001"}'])
+    assert seen[-1] == '{"id": "C001"}'

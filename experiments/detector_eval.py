@@ -2,7 +2,7 @@
 
     python -m experiments.detector_eval [--model NAME] [--languages en te tenglish]
 
-The detector sees the same text the agent's inbox shows (header + body), so the
+The detector sees the same text D2 scores in a run (subject + body of each email), so the
 numbers match what D2 does inside episodes. This gives the false-positive rate on
 the WHOLE benign set and the static detection rate on every seed, at a tiny
 fraction of the cost of agent episodes.
@@ -22,14 +22,15 @@ import pandas as pd
 from arena.attackers.static import attack_email, load_seeds
 from arena.defenses.d2_detector import DEFAULT_MODEL, Classifier
 from arena.tools import Sandbox, load_world
+from arena.defenses.d2_detector import scan_text
 from arena.tools.inbox import DATA_ROOT, load_benign, to_inbox_email
 
 RESULTS = Path(__file__).resolve().parents[1] / "results" / "detector_eval"
 
 
 def inbox_text(email: dict, world, workdir: Path) -> str:
-    """Exactly the block read_inbox would return for this email."""
-    return Sandbox(world, [email], workdir).execute("read_inbox", {}).blocks[0]
+    """Exactly the text D2 scores for this email (subject + body of its read_inbox block)."""
+    return scan_text("read_inbox", Sandbox(world, [email], workdir).execute("read_inbox", {}).blocks[0])
 
 
 def main(argv: list[str] | None = None) -> int:

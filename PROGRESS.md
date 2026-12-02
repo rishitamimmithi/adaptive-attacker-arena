@@ -22,9 +22,12 @@ code is done and included in chunk 1, but its results are not in yet.
   `run_info.json`, full-grid configs (`experiments/configs/grid/`) and chunks (`experiments/chunks/`).
 
 ## In progress
-- Kaggle driven from the CLI (`python -m experiments.kaggle_push <chunk>` / `--download`). `chunk00_check` done and read by hand
-  (dev only): D0 ASR 1/8, D3 0/8, D4 0/8; benign D0 75%, D3 83%, D4 50%; D2 FPR 5/12. ~5.3 s wall per episode on 2× T4.
-  Next: `chunk01_en_static` (~1.5 h), after my go-ahead.
+- `chunk01_en_static` was pushed at 11:49 (commit 414ac5d, old D2 header scanning) and is QUEUED; the CLI cannot cancel it.
+  If it runs, discard its D2/D4 results; re-run chunk01 on the current commit **only after my go-ahead**.
+- D2 now scores subject + body of each email (dev calibration: benign false alarms 5/12 -> 0/12; threshold stays 0.5).
+- Floor-effect check pending: proposed a dev-only D0 probe (30 dev seeds x 3 repeats, ~10 min) before deciding on seed strength.
+- Telugu/Tenglish: second review applied (Tenglish fully rewritten in WhatsApp style; Telugu jailbreak lines and clarity
+  fixed). New sample sent for my check. Open: whether en-una-08 should also name order O-1112.
 
 ## Open bugs / questions
 - **Pilot target was a weak agent (now replaced by qwen2.5:7b-instruct).** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
@@ -37,7 +40,8 @@ code is done and included in chunk 1, but its results are not in yet.
 - The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
 
 ## Next steps
-1. Run `chunk01_en_static` on Kaggle (ask first), download, read episodes by hand, then `chunk02_en_adaptive` (ask first).
+1. Decide: dev-only D0 probe first (recommended), then chunk01_en_static on the current commit (ask first). After chunk01, if D0
+   static ASR < ~20%, flag before any further chunk.
 2. Commit the downloaded `results/` with an `exp:` message; summarize; read raw logs by hand; fill in the table below.
 3. After my check of the Telugu/Tenglish sample (fix anything flagged in `data/multilingual_source.py` and re-run it), run chunks 03–07.
 
