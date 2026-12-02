@@ -1,4 +1,4 @@
-# Addition (c): second detector (NeuralTrust, pinned revision) as d2b and inside d4b, on exactly the same episodes as static_en.yaml.
+# Addition (c): second detector (NeuralTrust, pinned revision) as d2b/d4b, and Meta Llama-Prompt-Guard-2-86M (gated, pinned) as d2c/d4c, on exactly the same episodes as static_en.yaml.
 name: static_d2b_en
 target:
   provider: ollama
@@ -11,6 +11,6 @@ seed: 0
 repeats: 3
 companions: 1
 languages: [en]
-defenses: [d2b, d4b]
+defenses: [d2b, d4b, d2c, d4c]
 attacks:
   split: heldout

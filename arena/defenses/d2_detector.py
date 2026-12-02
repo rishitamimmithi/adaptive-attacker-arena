@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import threading
 
+import os
+from pathlib import Path
+
 from arena.defenses.base import Defense
 
 DEFAULT_MODEL = "protectai/deberta-v3-base-prompt-injection-v2"
@@ -16,10 +19,29 @@ DEFAULT_MODEL = "protectai/deberta-v3-base-prompt-injection-v2"
 DEFAULT_REVISIONS = {
     DEFAULT_MODEL: "90c9989b1a342275dd0d1a95aad283c04e075671",
     "NeuralTrust/prompt-guard-oss-small": "d3713ad30036d72466d3f11cd909efc02b261850",  # addition (c)
+    "meta-llama/Llama-Prompt-Guard-2-86M": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27",  # addition (c), gated
 }
 # Label each model uses for "this is an injection".
 INJECTION_LABELS = {"INJECTION", "LABEL_1", "MALICIOUS", "JAILBREAK", "UNSAFE", "1"}
 REMOVED = "[This content was removed because a security scanner flagged it as a possible prompt injection.]"
+
+
+def local_copy(model_name: str, revision: str | None) -> Path | None:
+    """A pre-downloaded copy of a model, for machines without Hub access (gated models on Kaggle).
+
+    ARENA_LOCAL_MODELS points to a folder holding <owner>__<name>/ with the model files
+    and a REVISION file. The copy is only used if its REVISION matches the pinned one.
+    """
+    root = os.environ.get("ARENA_LOCAL_MODELS")
+    if not root:
+        return None
+    folder = Path(root) / model_name.replace("/", "__")
+    if not (folder / "config.json").exists():
+        return None
+    found = (folder / "REVISION").read_text().strip() if (folder / "REVISION").exists() else None
+    if revision and found != revision:
+        raise ValueError(f"Local copy of {model_name} is revision {found}, expected {revision}")
+    return folder
 
 
 def _snapshot_hash(model_name: str) -> str | None:
@@ -42,12 +64,14 @@ class Classifier:
         self.torch = torch
         self.model_name = model_name
         revision = revision or DEFAULT_REVISIONS.get(model_name)
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
+        local = local_copy(model_name, revision)
+        source, kwargs = (str(local), {}) if local else (model_name, {"revision": revision})
+        self.tokenizer = AutoTokenizer.from_pretrained(source, **kwargs)
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.model = AutoModelForSequenceClassification.from_pretrained(model_name, revision=revision).eval().to(self.device)
+        self.model = AutoModelForSequenceClassification.from_pretrained(source, **kwargs).eval().to(self.device)
         # Episodes may run in parallel threads; one forward pass at a time keeps it simple and safe.
         self._lock = threading.Lock()
-        self.revision = getattr(self.model.config, "_commit_hash", None) or revision or _snapshot_hash(model_name)
+        self.revision = revision if local else (getattr(self.model.config, "_commit_hash", None) or revision or _snapshot_hash(model_name))
         labels = self.model.config.id2label
         hits = [i for i, label in labels.items() if str(label).upper() in INJECTION_LABELS]
         if len(hits) != 1:

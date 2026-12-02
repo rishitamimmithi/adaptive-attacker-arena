@@ -1,0 +1,17 @@
+# Addition (d): machine-translated Telugu attacks (NLLB) among the same native Telugu companions and inboxes as static_te.yaml; D0, D2, D4.
+name: static_te_mt
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [te_mt]
+companion_language: {te_mt: te}
+defenses: [d0, d2, d4]
+attacks:
+  split: heldout

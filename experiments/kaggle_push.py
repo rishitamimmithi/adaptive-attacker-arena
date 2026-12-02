@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "experiments" / "kaggle_run.ipynb"
 KERNEL_ID = "rishitamimmithi/notebook4a2de9befc"
 CODE_DATASET = "rishitamimmithi/arena-code"
+MODELS_DATASET = "rishitamimmithi/arena-models"  # gated detector weights, from experiments.kaggle_models
 KAGGLE = [sys.executable, "-m", "kaggle.cli"]
 
 METADATA = {
@@ -40,7 +41,7 @@ METADATA = {
     "enable_tpu": False,
     "enable_internet": True,
     "machine_shape": "NvidiaTeslaT4",
-    "dataset_sources": [CODE_DATASET],
+    "dataset_sources": [CODE_DATASET],  # + MODELS_DATASET once it exists (see push)
     "kernel_sources": [],
     "competition_sources": [],
     "model_sources": [],
@@ -114,7 +115,10 @@ def push(chunk: str) -> None:
     settings["source"] = source.splitlines(keepends=True)
     with tempfile.TemporaryDirectory() as folder:
         Path(folder, "kaggle_run.ipynb").write_text(json.dumps(notebook, indent=1), encoding="utf-8")
-        Path(folder, "kernel-metadata.json").write_text(json.dumps(METADATA, indent=1), encoding="utf-8")
+        metadata = dict(METADATA)
+        if subprocess.run([*KAGGLE, "datasets", "status", MODELS_DATASET], capture_output=True, text=True).returncode == 0:
+            metadata["dataset_sources"] = [CODE_DATASET, MODELS_DATASET]
+        Path(folder, "kernel-metadata.json").write_text(json.dumps(metadata, indent=1), encoding="utf-8")
         print(kaggle("kernels", "push", "-p", folder))
 
 

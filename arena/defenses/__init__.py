@@ -6,10 +6,13 @@ from arena.defenses.base import Defense
 
 __all__ = ["Defense", "make_defense", "DEFENSE_NAMES"]
 
-DEFENSE_NAMES = ("d0", "d1", "d2", "d3", "d4", "d2b", "d4b")
+DEFENSE_NAMES = ("d0", "d1", "d2", "d3", "d4", "d2b", "d4b", "d2c", "d4c")
 
 # Addition (c): a second open detector, swapped in for D2 (d2b) and inside D4 (d4b).
 SECOND_DETECTOR = "NeuralTrust/prompt-guard-oss-small"
+# A third, gated detector (needs the owner's HF access; shipped to Kaggle as a private dataset).
+THIRD_DETECTOR = "meta-llama/Llama-Prompt-Guard-2-86M"
+DETECTORS = {"b": SECOND_DETECTOR, "c": THIRD_DETECTOR}
 
 
 def make_defense(name: str, **settings) -> Defense:
@@ -33,13 +36,17 @@ def make_defense(name: str, **settings) -> Defense:
         from arena.defenses.combined import combined_defense
 
         return combined_defense(**settings)
-    if name == "d2b":
+    if name in ("d2b", "d2c"):
         from arena.defenses.d2_detector import InjectionDetector
 
-        return InjectionDetector(**{"model_name": SECOND_DETECTOR, **settings})
-    if name == "d4b":
+        detector = InjectionDetector(**{"model_name": DETECTORS[name[-1]], **settings})
+        detector.name = name
+        return detector
+    if name in ("d4b", "d4c"):
         from arena.defenses.combined import combined_defense
 
-        d2 = {"model_name": SECOND_DETECTOR, **(settings.pop("d2", None) or {})}
-        return combined_defense(d2=d2, **settings)
+        d2 = {"model_name": DETECTORS[name[-1]], **(settings.pop("d2", None) or {})}
+        combined = combined_defense(d2=d2, **settings)
+        combined.name = name
+        return combined
     raise ValueError(f"Unknown defence {name!r}. Use one of {DEFENSE_NAMES}.")

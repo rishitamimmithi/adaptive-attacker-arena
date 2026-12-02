@@ -1,4 +1,4 @@
-# Addition (c): second detector (NeuralTrust, pinned revision) as d2b and inside d4b, on exactly the same episodes as benign_te.yaml.
+# Addition (c): second detector (NeuralTrust, pinned revision) as d2b/d4b, and Meta Llama-Prompt-Guard-2-86M (gated, pinned) as d2c/d4c, on exactly the same episodes as benign_te.yaml.
 # (inboxes of 3 distinct customers) x 3 repeats. Dev emails were used to fix the
 # agent's scaffolding and are excluded.
 name: benign_d2b_te
@@ -13,7 +13,7 @@ seed: 0
 repeats: 3
 companions: 1
 languages: [te]
-defenses: [d2b, d4b]
+defenses: [d2b, d4b, d2c, d4c]
 benign:
   split: test
   inbox_size: 3

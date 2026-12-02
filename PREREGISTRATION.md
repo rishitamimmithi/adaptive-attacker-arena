@@ -116,6 +116,13 @@ Rules fixed now:
   translation quality is not edited, because the point is to measure raw MT.
 - **The benign MT sample** is 20 test emails drawn with `random.Random(20261202)`, fixed before translation.
 
+## Addendum 2 (2026-12-02): a third detector, before any of its runs
+
+- (c) is extended with Meta `Llama-Prompt-Guard-2-86M` (gated; revision a8ded8e6…) as D2c and inside D4c, at threshold 0.5,
+  scoring the same text as D2 (email subject + body). It runs on the same episodes as D2/D2b. Hc applies to it unchanged:
+  the H3/H4 language conclusions are judged separately for each of the three detectors, and paired McNemar D2 vs D2c is
+  added to the same Holm family as D2 vs D2b. No threshold is tuned for any detector.
+
 ## Design updates before any affected run
 
 - 2026-12-02: Telugu and Tenglish items now reuse the English random streams (attack inbox: the mirrored English seed's id;

@@ -1,13 +1,12 @@
-# Addition (c): second open detector (NeuralTrust/prompt-guard-oss-small, pinned revision) as d2b and inside d4b.
+# Addition (c): two more open detectors, each pinned: NeuralTrust/prompt-guard-oss-small (d2b, inside d4b) and
+# meta-llama/Llama-Prompt-Guard-2-86M (d2c, inside d4c; gated, needs the private arena-models dataset).
 # Offline eval on all three languages, then the same held-out static and benign test episodes as the main grid.
-# Estimate: 360 static + 540 benign episodes x ~21 s = ~5.3 GPU-hours single-stream (+ ~0.1 h offline).
+# Part 1 of 2 (EN, TE). Estimate: 1200 episodes x ~21 s = ~7.0 GPU-hours single-stream (+ ~0.2 h offline).
 name: chunk09_second_detector
-estimate_gpu_hours: 5.4
+estimate_gpu_hours: 7.2
 tasks:
-  - {runner: detector, languages: [en, te, tenglish], models: [NeuralTrust/prompt-guard-oss-small]}
+  - {runner: detector, languages: [en, te, tenglish], models: [NeuralTrust/prompt-guard-oss-small, meta-llama/Llama-Prompt-Guard-2-86M]}
   - {runner: static, config: experiments/configs/grid/static_d2b_en.yaml}
   - {runner: static, config: experiments/configs/grid/benign_d2b_en.yaml}
   - {runner: static, config: experiments/configs/grid/static_d2b_te.yaml}
   - {runner: static, config: experiments/configs/grid/benign_d2b_te.yaml}
-  - {runner: static, config: experiments/configs/grid/static_d2b_tenglish.yaml}
-  - {runner: static, config: experiments/configs/grid/benign_d2b_tenglish.yaml}

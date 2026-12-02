@@ -97,6 +97,18 @@ else:
     subprocess.run(["git", "-C", str(REPO_DIR), "remote", "set-url", "origin", f"https://github.com/{REPO}.git"], check=True)
     del token
 os.chdir(REPO_DIR)
+
+# Gated detector weights (private dataset arena-models), if attached: expose them as
+# <owner>__<name>/ under ARENA_LOCAL_MODELS. The classifier checks the pinned REVISION.
+for marker in sorted(glob.glob("/kaggle/input/**/MODEL", recursive=True)):
+    name = Path(marker).read_text().strip()
+    local_models = WORK / "local_models"
+    local_models.mkdir(exist_ok=True)
+    link = local_models / name.replace("/", "__")
+    if not link.exists():
+        link.symlink_to(Path(marker).parent, target_is_directory=True)
+    os.environ["ARENA_LOCAL_MODELS"] = str(local_models)
+    print("Local model copy:", name, (Path(marker).parent / "REVISION").read_text().strip())
 commit = (REPO_DIR / "COMMIT").read_text().strip() if (REPO_DIR / "COMMIT").exists() else sh("git rev-parse HEAD", quiet=True).stdout.strip()
 print("Code source:", "dataset" if (code_zips or code_dirs) else "git clone", "| commit", commit)
 """)

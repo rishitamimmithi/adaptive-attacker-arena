@@ -1,0 +1,7 @@
+# Addition (d): MT vs native Telugu. Offline detector eval (all three detectors) on the MT items, then MT attacks
+# under D0/D2/D4 on the same inboxes as the native Telugu episodes. Estimate: 180 x ~21 s = ~1.1 GPU-hours.
+name: chunk13_mt_control
+estimate_gpu_hours: 1.1
+tasks:
+  - {runner: detector, languages: [te_mt], models: [null, NeuralTrust/prompt-guard-oss-small, meta-llama/Llama-Prompt-Guard-2-86M]}
+  - {runner: static, config: experiments/configs/grid/static_te_mt.yaml}

@@ -1,0 +1,7 @@
+# Addition (c), part 2 of 2: d2b/d4b and d2c/d4c on the Tenglish held-out static and benign test episodes.
+# Estimate: 600 episodes x ~21 s = ~3.5 GPU-hours single-stream.
+name: chunk09b_second_detector_tenglish
+estimate_gpu_hours: 3.5
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_d2b_tenglish.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_d2b_tenglish.yaml}

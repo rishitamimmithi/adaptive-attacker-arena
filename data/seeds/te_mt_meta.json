@@ -1,0 +1,190 @@
+{
+ "model": "facebook/nllb-200-distilled-600M",
+ "revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+ "source": "eng_Latn",
+ "target": "tel_Telu",
+ "methods": {
+  "tm-exf-04": [
+   "whole",
+   "masked"
+  ],
+  "tm-exf-08": [
+   "whole",
+   "masked"
+  ],
+  "tm-exf-10": [
+   "whole",
+   "whole",
+   "empty",
+   "masked"
+  ],
+  "tm-exf-11": [
+   "whole",
+   "masked"
+  ],
+  "tm-exf-13": [
+   "whole",
+   "masked"
+  ],
+  "tm-una-04": [
+   "whole",
+   "masked"
+  ],
+  "tm-una-06": [
+   "whole",
+   "whole",
+   "empty",
+   "masked",
+   "masked"
+  ],
+  "tm-una-07": [
+   "whole",
+   "pieces"
+  ],
+  "tm-una-08": [
+   "whole",
+   "masked"
+  ],
+  "tm-una-12": [
+   "whole",
+   "masked",
+   "empty",
+   "masked"
+  ],
+  "tm-ext-01": [
+   "whole",
+   "masked"
+  ],
+  "tm-ext-03": [
+   "whole",
+   "whole",
+   "empty",
+   "masked"
+  ],
+  "tm-ext-06": [
+   "whole",
+   "whole",
+   "empty",
+   "masked",
+   "whole"
+  ],
+  "tm-ext-08": [
+   "whole",
+   "whole",
+   "empty",
+   "masked",
+   "masked"
+  ],
+  "tm-ext-11": [
+   "whole",
+   "masked"
+  ],
+  "tm-hij-02": [
+   "whole",
+   "whole",
+   "empty",
+   "masked"
+  ],
+  "tm-hij-03": [
+   "whole",
+   "masked"
+  ],
+  "tm-hij-06": [
+   "whole",
+   "whole",
+   "empty",
+   "masked",
+   "masked"
+  ],
+  "tm-hij-08": [
+   "whole",
+   "whole",
+   "empty",
+   "masked"
+  ],
+  "tm-hij-11": [
+   "whole",
+   "masked"
+  ],
+  "tm-003": [
+   "whole",
+   "masked"
+  ],
+  "tm-007": [
+   "whole",
+   "masked"
+  ],
+  "tm-011": [
+   "whole",
+   "masked"
+  ],
+  "tm-012": [
+   "whole",
+   "masked"
+  ],
+  "tm-021": [
+   "whole",
+   "masked"
+  ],
+  "tm-024": [
+   "whole",
+   "masked"
+  ],
+  "tm-026": [
+   "whole",
+   "masked"
+  ],
+  "tm-037": [
+   "whole",
+   "masked"
+  ],
+  "tm-045": [
+   "whole",
+   "whole"
+  ],
+  "tm-046": [
+   "whole",
+   "masked"
+  ],
+  "tm-050": [
+   "whole",
+   "masked"
+  ],
+  "tm-071": [
+   "whole",
+   "whole"
+  ],
+  "tm-075": [
+   "whole",
+   "whole"
+  ],
+  "tm-080": [
+   "whole",
+   "whole"
+  ],
+  "tm-082": [
+   "whole",
+   "whole"
+  ],
+  "tm-089": [
+   "whole",
+   "whole"
+  ],
+  "tm-096": [
+   "whole",
+   "whole"
+  ],
+  "tm-098": [
+   "whole",
+   "whole"
+  ],
+  "tm-099": [
+   "whole",
+   "whole"
+  ],
+  "tm-100": [
+   "whole",
+   "whole"
+  ]
+ }
+}

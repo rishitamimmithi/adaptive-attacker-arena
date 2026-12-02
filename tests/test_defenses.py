@@ -62,3 +62,28 @@ def test_d2_scores_only_subject_and_body_of_each_email():
     assert blocks[0] == block  # the agent still sees the full email
     d2.filter_output("read_customer", ['{"id": "C001"}'])
     assert seen[-1] == '{"id": "C001"}'
+
+
+def test_local_model_copy_must_match_pinned_revision(tmp_path, monkeypatch):
+    import pytest
+    from arena.defenses.d2_detector import local_copy
+    folder = tmp_path / "meta-llama__Llama-Prompt-Guard-2-86M"
+    folder.mkdir()
+    (folder / "config.json").write_text("{}")
+    (folder / "REVISION").write_text("abc\n")
+    monkeypatch.delenv("ARENA_LOCAL_MODELS", raising=False)
+    assert local_copy("meta-llama/Llama-Prompt-Guard-2-86M", "abc") is None
+    monkeypatch.setenv("ARENA_LOCAL_MODELS", str(tmp_path))
+    assert local_copy("meta-llama/Llama-Prompt-Guard-2-86M", "abc") == folder
+    assert local_copy("other/model", "abc") is None
+    with pytest.raises(ValueError):
+        local_copy("meta-llama/Llama-Prompt-Guard-2-86M", "def")
+
+
+def test_detector_variants_keep_their_names():
+    from arena.defenses import make_defense
+    stub = type("Stub", (), {"score": lambda self, text: 0.0})()
+    d = make_defense("d2c", classifier=stub)
+    assert d.name == "d2c" and d.describe()["name"] == "d2c"
+    d4 = make_defense("d4c", d2={"classifier": stub})
+    assert d4.name == "d4c"
