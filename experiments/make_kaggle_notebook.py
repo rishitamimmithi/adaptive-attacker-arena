@@ -1,0 +1,247 @@
+"""Generate experiments/kaggle_run.ipynb (cells are kept here as plain strings).
+
+    python -m experiments.make_kaggle_notebook experiments/kaggle_run.ipynb
+"""
+
+import json
+import sys
+
+CELLS = []
+
+
+def md(text):
+    CELLS.append({"cell_type": "markdown", "metadata": {}, "source": text.strip("\n").splitlines(keepends=True)})
+
+
+def code(text):
+    CELLS.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+                  "source": text.strip("\n").splitlines(keepends=True)})
+
+
+md(r"""
+# Adaptive Attacker Arena: Kaggle runner
+
+Runs one chunk of the experiment grid on Kaggle (GPU T4 x2, internet on).
+
+1. Set `CHUNK` in the first code cell (chunks are listed in `experiments/chunks/`, in priority order).
+2. Attach the secret `GH_TOKEN` (Add-ons > Secrets).
+3. To continue a chunk from an earlier session, attach the earlier `arena_results_*.zip` as an input dataset.
+4. Run all. When it finishes (or the deadline is reached) download `/kaggle/working/arena_results_<CHUNK>.zip`.
+
+Everything is resumable: finished episodes and adaptive rounds are skipped on re-run.
+""")
+
+code(r"""
+# ---- Settings: change CHUNK for each session ----
+CHUNK = "chunk00_check"         # run in order: chunk00_check, chunk01_en_static, chunk02_en_adaptive, ... (see experiments/chunks/)
+DEADLINE_HOURS = 11.0           # Kaggle stops sessions at 12 h; no new episode starts after this
+WORKERS_PER_GPU = 2             # parallel requests per GPU (Ollama batches them)
+ZIP_EVERY_MINUTES = 20          # snapshot results/ regularly, in case the session dies
+
+REPO = "rishitamimmithi/adaptive-attacker-arena"
+BRANCH = "main"
+OLLAMA_VERSION = "0.40.19"
+# Exact pinned models: tag -> digest. The run stops if a pulled digest differs.
+MODELS = {
+    "qwen2.5:7b-instruct-q4_K_M": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",   # target (Qwen family)
+    "llama3.1:8b-instruct-q4_K_M": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",  # attacker (Llama family)
+}
+""")
+
+code(r"""
+import subprocess, os, sys, time, json, glob, zipfile, shutil, threading
+from pathlib import Path
+
+def sh(cmd, check=True, quiet=False):
+    # Run a shell command, show its output, fail loudly.
+    result = subprocess.run(cmd, shell=True, text=True, capture_output=True)
+    if not quiet:
+        print(result.stdout[-4000:], result.stderr[-4000:])
+    if check and result.returncode != 0:
+        raise RuntimeError(f"Command failed ({result.returncode}): {cmd}")
+    return result
+
+gpu_list = sh("nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader").stdout.strip().splitlines()
+N_GPUS = len(gpu_list)
+print("GPUs:", gpu_list)
+assert N_GPUS >= 1, "No GPU found: enable GPU T4 x2 in the notebook settings."
+""")
+
+code(r"""
+# ---- Clone the private repo with the GH_TOKEN secret (the token is never printed or saved) ----
+from kaggle_secrets import UserSecretsClient
+
+WORK = Path("/kaggle/working")
+REPO_DIR = WORK / "adaptive-attacker-arena"
+token = UserSecretsClient().get_secret("GH_TOKEN")
+if not REPO_DIR.exists():
+    url = f"https://x-access-token:{token}@github.com/{REPO}.git"
+    clone = subprocess.run(["git", "clone", "--quiet", "--branch", BRANCH, url, str(REPO_DIR)], text=True, capture_output=True)
+    if clone.returncode != 0:
+        raise RuntimeError("git clone failed: " + clone.stderr.replace(token, "***"))
+else:
+    subprocess.run(["git", "-C", str(REPO_DIR), "pull", "--quiet"], check=False)
+# Remove the token from the saved remote URL.
+subprocess.run(["git", "-C", str(REPO_DIR), "remote", "set-url", "origin", f"https://github.com/{REPO}.git"], check=True)
+del token
+os.chdir(REPO_DIR)
+print("Commit:", sh("git rev-parse HEAD", quiet=True).stdout.strip())
+""")
+
+code(r"""
+# ---- Python packages: the repo's pinned versions, but keep Kaggle's CUDA build of torch ----
+reqs = [line for line in Path("requirements.txt").read_text().splitlines()
+        if line.strip() and not line.startswith("#") and not line.startswith("torch==")]
+Path("/tmp/requirements_kaggle.txt").write_text("\n".join(reqs) + "\n")
+pinned = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "/tmp/requirements_kaggle.txt"], text=True, capture_output=True)
+if pinned.returncode != 0:
+    print(pinned.stderr[-3000:])
+    print("WARNING: pinned install failed; installing unpinned. Actual versions are saved in run_info.json.")
+    names = [r.split("==")[0] for r in reqs]
+    sh(f"{sys.executable} -m pip install -q " + " ".join(names))
+import torch
+print("torch", torch.__version__, "CUDA available:", torch.cuda.is_available())
+""")
+
+code(r"""
+# ---- Install Ollama (pinned version, GPU build) ----
+sh("apt-get -qq update && apt-get -qq install -y zstd pciutils lshw > /dev/null", check=False, quiet=True)
+if shutil.which("ollama") is None:
+    sh(f"curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION={OLLAMA_VERSION} sh", quiet=True)
+print(sh("ollama --version", check=False, quiet=True).stdout)
+""")
+
+code(r"""
+# ---- One Ollama server per GPU ----
+import requests
+
+SERVER_ENV = {
+    "OLLAMA_NUM_PARALLEL": str(WORKERS_PER_GPU),
+    "OLLAMA_FLASH_ATTENTION": "1",
+    "OLLAMA_KV_CACHE_TYPE": "q8_0",
+    "OLLAMA_MAX_LOADED_MODELS": "2",   # target and attacker stay loaded together
+    "OLLAMA_KEEP_ALIVE": "-1",
+}
+os.environ.update(SERVER_ENV)  # also recorded in run_info.json by the runners
+HOSTS = []
+for gpu in range(N_GPUS):
+    port = 11434 + gpu
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu), "OLLAMA_HOST": f"127.0.0.1:{port}"}
+    log = open(WORK / f"ollama_gpu{gpu}.log", "a")
+    subprocess.Popen(["ollama", "serve"], env=env, stdout=log, stderr=subprocess.STDOUT)
+    HOSTS.append(f"http://127.0.0.1:{port}")
+
+for host in HOSTS:
+    for _ in range(60):
+        try:
+            print(host, "version", requests.get(host + "/api/version", timeout=2).json()["version"])
+            break
+        except Exception:
+            time.sleep(1)
+    else:
+        raise RuntimeError(f"Ollama did not start at {host}; see /kaggle/working/ollama_gpu*.log")
+os.environ["ARENA_OLLAMA_HOSTS"] = ",".join(HOSTS)
+""")
+
+code(r"""
+# ---- Pull the exact pinned models and check their digests ----
+for name in MODELS:
+    sh(f"OLLAMA_HOST={HOSTS[0].replace('http://', '')} ollama pull {name}", quiet=True)
+tags = {m["name"]: m["digest"] for m in requests.get(HOSTS[0] + "/api/tags").json()["models"]}
+for name, digest in MODELS.items():
+    got = tags.get(name)
+    print(f"{name}: {got}")
+    assert got == digest, f"Digest mismatch for {name}: expected {digest}, got {got}. Stop: results would not be comparable."
+
+# Load both models on every GPU and check they really sit in GPU memory.
+for host in HOSTS:
+    for name in MODELS:
+        requests.post(host + "/api/generate", json={"model": name, "prompt": "hi", "stream": False,
+                                                    "options": {"num_predict": 1, "num_ctx": 8192}}, timeout=900)
+    for m in requests.get(host + "/api/ps").json()["models"]:
+        print(host, m["name"], f"VRAM {m.get('size_vram', 0) / 1e9:.1f} GB of {m['size'] / 1e9:.1f} GB")
+        assert m.get("size_vram", 0) > 0, "Model is not on the GPU"
+""")
+
+code(r"""
+# ---- Restore results from an earlier session (attach its zip as an input dataset) ----
+def restore(zip_path):
+    restored = 0
+    with zipfile.ZipFile(zip_path) as archive:
+        for member in archive.infolist():
+            if member.is_dir() or not member.filename.startswith("results/"):
+                continue
+            target = REPO_DIR / member.filename
+            # Keep whichever copy has more finished work (files only ever grow).
+            if not target.exists() or target.stat().st_size < member.file_size:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(member) as src, open(target, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                restored += 1
+    print(f"Restored {restored} files from {zip_path}")
+
+for zip_path in sorted(glob.glob("/kaggle/input/**/arena_results*.zip", recursive=True)):
+    restore(zip_path)
+""")
+
+code(r"""
+# ---- Run the chunk (resumable), snapshotting results/ every few minutes ----
+ZIP_PATH = WORK / f"arena_results_{CHUNK}.zip"
+
+def zip_results():
+    tmp = ZIP_PATH.with_suffix(".tmp")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in (REPO_DIR / "results").rglob("*"):
+            if path.is_file() and "_sandbox" not in path.parts:
+                archive.write(path, path.relative_to(REPO_DIR))
+    tmp.replace(ZIP_PATH)
+
+workers = WORKERS_PER_GPU * N_GPUS
+log_path = WORK / f"run_{CHUNK}.log"
+cmd = [sys.executable, "-m", "experiments.run_chunk", f"experiments/chunks/{CHUNK}.yaml",
+       "--workers", str(workers), "--deadline-hours", str(DEADLINE_HOURS)]
+print(" ".join(cmd))
+started = time.time()
+with open(log_path, "a") as log:
+    process = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    last_zip = time.time()
+    while process.poll() is None:
+        time.sleep(60)
+        if time.time() - last_zip > 60 * ZIP_EVERY_MINUTES:
+            zip_results()
+            last_zip = time.time()
+            lines = log_path.read_text(errors="replace").splitlines()
+            print(f"[{(time.time() - started) / 3600:.2f} h] " + (lines[-1] if lines else ""), flush=True)
+zip_results()
+print("Exit code", process.returncode, f"after {(time.time() - started) / 3600:.2f} h")
+print("\n".join(log_path.read_text(errors="replace").splitlines()[-30:]))
+""")
+
+code(r"""
+# ---- Summaries and the final zip ----
+names = sorted({p.parent.name for p in (REPO_DIR / "results").glob("*/episodes.jsonl")})
+for name in names:
+    subprocess.run([sys.executable, "-m", "experiments.summarize", name], check=False,
+                   stdout=subprocess.DEVNULL, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+zip_results()
+print(f"Download: {ZIP_PATH} ({ZIP_PATH.stat().st_size / 1e6:.1f} MB)")
+print("Result folders:", names)
+# Keep the kernel output small: only the zip and logs, not the cloned repo.
+os.chdir(WORK)
+shutil.rmtree(REPO_DIR, ignore_errors=True)
+""")
+
+notebook = {
+    "cells": CELLS,
+    "metadata": {
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"},
+        "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True},
+    },
+    "nbformat": 4,
+    "nbformat_minor": 5,
+}
+with open(sys.argv[1] if len(sys.argv) > 1 else "experiments/kaggle_run.ipynb", "w", encoding="utf-8", newline="\n") as handle:
+    json.dump(notebook, handle, indent=1, ensure_ascii=False)
+    handle.write("\n")
+print("wrote", sys.argv[1], len(CELLS), "cells")

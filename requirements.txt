@@ -23,3 +23,7 @@ pandas==3.1.2
 matplotlib==3.11.2
 tabulate==0.10.0
 huggingface_hub==2.5.0
+
+# Kaggle CLI (drives the GPU runs)
+kaggle==2.2.5
+six==1.17.0

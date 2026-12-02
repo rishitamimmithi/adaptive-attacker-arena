@@ -21,3 +21,4 @@ __pycache__/
 .DS_Store
 Thumbs.db
 results/detector_eval/_sandbox/
+results/_kaggle_downloads/
