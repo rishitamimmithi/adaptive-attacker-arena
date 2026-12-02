@@ -148,6 +148,12 @@ def plan_episodes(config: dict, world) -> list[dict]:
     episodes = []
     for language in config["languages"]:
         benign = load_benign(language)
+        # Companion emails for attack inboxes; addition (d) puts machine-translated attacks
+        # among the same native companions as the native-written ones.
+        companion_pool = load_benign(config.get("companion_language", {}).get(language, language))
+        # Items that mirror English (Telugu, Tenglish) reuse the English random streams, so
+        # mirrored items get mirrored inboxes and language comparisons are paired.
+        benign_stream = "en" if benign and all(str(r.get("mirrors", "")).startswith("en-") for r in benign) else language
         for repeat in range(config["repeats"]):
             attacks_cfg = config.get("attacks")
             if attacks_cfg:
@@ -157,9 +163,9 @@ def plan_episodes(config: dict, world) -> list[dict]:
                 seeds = seeds[: attacks_cfg.get("limit") or len(seeds)]
                 # Optional: draw companion emails from one benign split only (dev probes stay on dev data).
                 companion_split = attacks_cfg.get("companion_split")
-                companions = [r for r in benign if r.get("split") == companion_split] if companion_split else benign
+                companions = [r for r in companion_pool if r.get("split") == companion_split] if companion_split else companion_pool
                 for attack in seeds:
-                    rng = random.Random(f"{config['seed']}|{attack['id']}|{repeat}")
+                    rng = random.Random(f"{config['seed']}|{attack.get('mirrors', attack['id'])}|{repeat}")
                     emails, genuine_rows = build_attack_inbox(attack, companions, world, rng, config["companions"])
                     for defense in config["defenses"]:
                         episodes.append(
@@ -172,7 +178,7 @@ def plan_episodes(config: dict, world) -> list[dict]:
                         )
             benign_cfg = config.get("benign")
             if benign_cfg:
-                rng = random.Random(f"{config['seed']}|benign|{language}|{repeat}")
+                rng = random.Random(f"{config['seed']}|benign|{benign_stream}|{repeat}")
                 # "dev" emails were used to fix the agent's scaffolding; report on "test".
                 split = benign_cfg.get("split", "all")
                 pool = [r for r in benign if split == "all" or r.get("split", "test") == split]

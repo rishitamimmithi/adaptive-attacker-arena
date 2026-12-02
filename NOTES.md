@@ -246,3 +246,17 @@ session time with both GPUs. Adaptive figures are upper bounds (trials stop at t
 Total if all approved: ~19 h (a EN only, b 8B) to ~42 h (a all languages, b 12B) single-stream, i.e. ~5–11 h of Kaggle
 session time. Suggested order: (c) offline (nearly free) → (d) → (a) EN → (b). (a) and (b) use the attacker, so they
 should wait for chunk02's measured adaptive round time.
+
+## Additions (a)–(d) built, not run (2026-12-02)
+
+| Date | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| 2026-12-02 | (a) A_R = `attacker_feedback: false`: the attacker keeps its own earlier attempts in the prompt but each "Result" says "No information about the outcome", and the closing line no longer says "learn from the failed ones". Outcomes are still computed and logged | Fresh paraphrase each round with no history; random string mutations | Isolates the one thing that differs from A1: knowing how an attempt went. Keeping its own history means A_R can still diversify, so A1's edge is not just "more varied text" |
+| 2026-12-02 | (c) Second detector `NeuralTrust/prompt-guard-oss-small` (MIT, ungated, ModernBERT, labels benign/jailbreak), revision d3713ad3…, default threshold 0.5, as `d2b`/`d4b`; same episodes and inboxes as the main D2/D4 (checked: identical inboxes) | Meta `Llama-Prompt-Guard-2-86M` | Meta's model is gated with manual approval: it needs the owner's licence acceptance and an HF token in `.env`. It can be added as `d2c` later. Neither model lists Telugu among its languages |
+| 2026-12-02 | (b) Second target candidates pinned from the Ollama registry: `granite3.3:8b` (IBM, 4.9 GB, digest fd429f23…) primary, `mistral-nemo:12b` (Mistral, 7.1 GB, digest e7e06d10…) backup; `gemma3:12b` rejected (its template has no tool support). Choice rule fixed in PREREGISTRATION.md, dev only | Larger models | Granite is close in size to the Qwen 7B target (fair comparison), fits next to the 4.9 GB attacker on one T4, and is a third family (neither Qwen nor Llama) |
+| 2026-12-02 | The Kaggle notebook pulls only the models the chosen chunk's configs use (all pinned in MODELS; the run stops if one is missing or its digest differs) | Pull every pinned model each session | Avoids ~12 GB of needless downloads per session now that four target/attacker models are pinned |
+| 2026-12-02 | (d) MT control with NLLB-200 distilled 600M (CC-BY-NC, research use), revision f8d333a0…, run locally in bfloat16 (3 GB RAM free), beam search 4, no sampling. Protected strings masked and restored; line-by-line fallback around protected strings if a placeholder is lost | An API translator | No external service sees project data; deterministic and pinned. Tenglish has no MT system, so the control is Telugu only |
+| 2026-12-02 | Mirrored items reuse the English random streams, so Telugu/Tenglish attacks and benign emails sit in mirrored inboxes (tests in `tests/test_pairing.py`); `companion_language` lets MT attacks use the native Telugu companions | Independent streams per language | Makes every language comparison paired, as the preregistered McNemar tests assume. English episodes unchanged |
+
+New chunks (all need the owner's OK): `chunk08_en_nofb_adaptive` (a), `chunk09_second_detector` (c), `chunk10_t2_devcheck`
+(b, dev only), `chunk11_t2_en_static`, `chunk12_t2_en_adaptive` (b); (d) gets its chunk once the MT data passes its checks.

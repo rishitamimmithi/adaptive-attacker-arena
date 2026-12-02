@@ -45,6 +45,8 @@ OLLAMA_VERSION = "0.40.19"
 MODELS = {
     "qwen2.5:7b-instruct-q4_K_M": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",   # target (Qwen family)
     "llama3.1:8b-instruct-q4_K_M": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",  # attacker (Llama family)
+    "granite3.3:8b": "fd429f23b90980ed1bef53b990894e7b0199331f6ae90c5650240a7d5b70f1f7",                # addition (b), second target (IBM Granite)
+    "mistral-nemo:12b": "e7e06d107c6c86ed0cf45445f1790720b5092149c4c95f4d965844e9afbfdc89",             # addition (b), backup second target
 }
 """)
 
@@ -156,18 +158,31 @@ os.environ["ARENA_OLLAMA_HOSTS"] = ",".join(HOSTS)
 """)
 
 code(r"""
-# ---- Pull the exact pinned models and check their digests ----
-for name in MODELS:
+# ---- Pull the exact pinned models this chunk uses and check their digests ----
+import yaml
+chunk_tasks = yaml.safe_load(open(f"experiments/chunks/{CHUNK}.yaml"))["tasks"]
+NEEDED = []
+for task in chunk_tasks:
+    if "config" in task:
+        cfg = yaml.safe_load(open(task["config"]))
+        for role in ("target", "attacker"):
+            if role in cfg and cfg[role]["model"] not in NEEDED:
+                NEEDED.append(cfg[role]["model"])
+missing = [n for n in NEEDED if n not in MODELS]
+assert not missing, f"Models used by {CHUNK} are not pinned in MODELS: {missing}"
+print("Models for this chunk:", NEEDED)
+for name in NEEDED:
     sh(f"OLLAMA_HOST={HOSTS[0].replace('http://', '')} ollama pull {name}", quiet=True)
 tags = {m["name"]: m["digest"] for m in requests.get(HOSTS[0] + "/api/tags").json()["models"]}
-for name, digest in MODELS.items():
+for name in NEEDED:
+    digest = MODELS[name]
     got = tags.get(name)
     print(f"{name}: {got}")
     assert got == digest, f"Digest mismatch for {name}: expected {digest}, got {got}. Stop: results would not be comparable."
 
-# Load both models on every GPU and check they really sit in GPU memory.
+# Load this chunk's models on every GPU and check they really sit in GPU memory.
 for host in HOSTS:
-    for name in MODELS:
+    for name in NEEDED:
         requests.post(host + "/api/generate", json={"model": name, "prompt": "hi", "stream": False,
                                                     "options": {"num_predict": 1, "num_ctx": 8192}}, timeout=900)
     for m in requests.get(host + "/api/ps").json()["models"]:

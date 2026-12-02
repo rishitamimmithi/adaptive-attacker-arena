@@ -1,0 +1,6 @@
+# Addition (b), step 2: second target, English static attacks (held-out) + benign (test). Estimate ~4.4 GPU-hours.
+name: chunk11_t2_en_static
+estimate_gpu_hours: 4.4
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_t2_en.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_t2_en.yaml}

@@ -1,0 +1,16 @@
+# Addition (b): second target (granite3.3:8b, IBM; a family different from the Qwen target and the Llama attacker). Same episodes as static_en.yaml.
+name: static_t2_en
+target:
+  provider: ollama
+  model: granite3.3:8b
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [en]
+defenses: [d0, d1, d2, d3, d4]
+attacks:
+  split: heldout

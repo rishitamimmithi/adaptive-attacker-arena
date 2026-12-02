@@ -1,0 +1,5 @@
+# Addition (b), step 3: second target, English adaptive attacker (A1). Estimate <= 5.0 GPU-hours (upper bound).
+name: chunk12_t2_en_adaptive
+estimate_gpu_hours: 5.0
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_t2_en.yaml}

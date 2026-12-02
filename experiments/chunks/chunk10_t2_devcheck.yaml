@@ -1,0 +1,6 @@
+# Addition (b), step 1: DEV-only checks of the two candidate second targets (no held-out or test data).
+name: chunk10_t2_devcheck
+estimate_gpu_hours: 0.7
+tasks:
+  - {runner: static, config: experiments/configs/grid/check_dev_t2_granite.yaml}
+  - {runner: static, config: experiments/configs/grid/check_dev_t2_nemo.yaml}
