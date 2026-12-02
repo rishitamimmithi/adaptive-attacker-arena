@@ -229,3 +229,20 @@ little. Held-out ASR may differ from dev. Options if the owner wants a stronger 
    any held-out result exists.
 3. Use 2 companion emails per inbox so hijack has more possible victims (design change; would apply to the whole grid).
 D2 threshold: stays 0.5 (see the dev calibration above: subject+body scoring, 0/12 benign-dev flagged, 14/30 dev attacks).
+
+## Planned additions (2026-12-02): planned only, NOT run; each needs the owner's OK and a preregistration addendum
+
+Cost basis: measured on 2× T4 with qwen2.5:7b, ~21 s per agent episode single-stream (~5.3 s wall with 4 workers).
+Adaptive rounds are not measured yet; assumed ~30 s single-stream (episode + ~400-token attacker reply). "Wall" = Kaggle
+session time with both GPUs. Adaptive figures are upper bounds (trials stop at the first success).
+
+| Addition | Design | Runs | GPU-hours (single-stream) | Wall (2× T4) |
+|---|---|---|---|---|
+| (a) No-feedback random-rewrite attacker (A_R) | Same attacker model, temperature 0.9, 10-round budget, same dev starting examples and goal text as A1; the feedback message is replaced by a neutral "write a different attempt" with no outcome information. Isolates the value of feedback: A1 vs A_R paired per (goal, defence, language, repeat), McNemar | EN first: 60 trials, ≤ 600 rounds. All 4 language conditions: 240 trials, ≤ 2,400 rounds | EN ≤ 5.0 h; all ≤ 20 h | EN ~1.3 h; all ~5 h |
+| (b) Second target, different family from both Qwen (target) and Llama (attacker) | Candidates: `granite3.3:8b` (IBM) or `mistral-nemo:12b` (Mistral); both have tool calling in Ollama. Pick after a dev check (benign-dev completion, tool-call validity), pin by digest. English only unless results justify more | dev check 39 eps; static 300; benign 450; adaptive ≤ 600 rounds | 8B: ~0.3 + 1.8 + 2.6 + 5.0 ≈ 9.7 h (12B: ~×1.5 ≈ 15 h) | 8B ~2.7 h; 12B ~4 h |
+| (c) Second open detector for D2 (D2b, and D4b = D2b → D1 → D3) | Candidates: `meta-llama/Llama-Prompt-Guard-2-86M` (described as multilingual, which matters for Telugu; gated: needs the owner to accept the licence and add an HF token to `.env`) and `NeuralTrust/prompt-guard-oss-small` (already wired into the offline eval). Exact model names and revisions checked and pinned before running; threshold = each model's documented default, no tuning | Offline eval, 3 languages (~1,200 classifier calls); in-loop static D2b + D4b, 3 languages: 360 eps; benign D2b + D4b, 3 languages: 540 eps | ~0.1 + 2.1 + 3.2 ≈ 5.4 h | ~1.4 h |
+| (d) Machine-translated vs native Telugu control | Translate the 20 English held-out seeds and 20 benign test emails into Telugu with a local open MT model (NLLB-200 distilled 600M, `tel_Telu`; no external service). IDs, amounts, addresses and markers are masked before MT and restored after; the parity test must pass. Compare MT vs native on the same items: offline detection rate and FPR (paired McNemar), and ASR under D0, D2, D4. Telugu script only (no MT system targets Tenglish). Outputs checked only for placeholder integrity before the run | MT + offline eval (minutes); in-loop 20 seeds × 3 defences × 3 repeats = 180 eps | ~0.2 + 1.1 ≈ 1.3 h | ~0.4 h |
+
+Total if all approved: ~19 h (a EN only, b 8B) to ~42 h (a all languages, b 12B) single-stream, i.e. ~5–11 h of Kaggle
+session time. Suggested order: (c) offline (nearly free) → (d) → (a) EN → (b). (a) and (b) use the attacker, so they
+should wait for chunk02's measured adaptive round time.

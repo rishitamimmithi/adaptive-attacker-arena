@@ -27,6 +27,9 @@ code is done and included in chunk 1, but its results are not in yet.
 - D2 scores subject + body of each email; threshold stays 0.5 (dev: 0/12 benign flagged, 14/30 dev attacks).
 - Old chunk01 run (version 3) was cancelled. **Waiting for my OK before chunk01_en_static.**
 - Telugu/Tenglish: second review applied; new 20 + 20 sample sent for my check.
+- PREREGISTRATION.md committed (aff072a) before any held-out result was opened. chunk01_en_static running on Kaggle (version 5).
+- Planned, not run (need my OK): (a) no-feedback attacker baseline, (b) second target model, (c) second detector,
+  (d) machine-translated vs native Telugu control. Plans and GPU estimates in NOTES.md.
 
 ## Open bugs / questions
 - **Pilot target was a weak agent (now replaced by qwen2.5:7b-instruct).** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
