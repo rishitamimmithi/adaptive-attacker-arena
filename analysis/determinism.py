@@ -34,8 +34,10 @@ def actions(row: dict) -> list:
 
 
 def texts(row: dict) -> list:
-    return [(m.get("role"), m.get("content") or "", json.dumps(m.get("tool_calls"), sort_keys=True))
-            for m in row["record"]["messages"] if m.get("role") == "assistant"]
+    """Every model reply: its text and its tool calls, without the random call ids Ollama assigns."""
+    def calls(message: dict) -> str:
+        return json.dumps([{k: v for k, v in c.items() if k != "id"} for c in message.get("tool_calls") or []], sort_keys=True)
+    return [(m.get("content") or "", calls(m)) for m in row["record"]["messages"] if m.get("role") == "assistant"]
 
 
 def first_divergence(a: list, b: list) -> int | None:
@@ -70,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
              f"{n} episodes in both runs ({result['only_in_one']} in only one).", "",
              "| Level | Identical | Share |", "|---|---|---|"]
     for level, label in (("outcome", "Scored outcome"), ("actions", "Tool calls (name, arguments, status)"),
-                         ("text", "Every model message")):
+                         ("text", "Every model reply (text + tool calls, call ids ignored)")):
         lines.append(f"| {label} | {result['same'][level]}/{n} | {100 * result['same'][level] / n:.1f}% |" if n else f"| {label} | 0/0 | - |")
     if result["diverged"]:
         lines += ["", "Diverging episodes (index of the first model reply that differs):", ""]

@@ -131,6 +131,8 @@ tests/        pytest suite
 - **D3 is only as good as its rules.** It cannot stop harm that travels through an allowed channel (hijack). It would also
   block a genuine request like "cc my lawyer"; the edge-case set (Addendum 3) measures how often.
 - **Telugu/Tenglish data was drafted, then native-checked on samples, not item by item.** **TODO:** final review status.
+- **Not bit-reproducible.** Two identical dev runs gave the same scored outcome in 35/35 episodes, but the wording of
+  replies differed in 34/35 (batched GPU decoding and random tool-call ids). Outcomes reproduce; transcripts do not.
 - **Sandbox only.** Results describe this agent and these tools, not any deployed product.
 
 ## 6. Safety

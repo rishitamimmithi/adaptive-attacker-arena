@@ -45,3 +45,12 @@ A: The adaptive attacker gets up to 10 attempts per goal, the static attacker on
 
 **Q: What does the detector's ROC curve tell you that its false-alarm and detection rates at one threshold don't?**
 A: At the default threshold it flagged 35% of held-out attacks and 12.5% of benign emails, which sounds like a threshold choice. The ROC (AUC 0.82) shows the problem is the classifier itself: at 5% false alarms it would catch only 10% of attacks. The attacks it misses (refund and forwarding requests phrased like normal customer emails) score near zero, so no threshold rescues them.
+
+**Q: You found a bug after some results were in. How did you handle it without "fixing your way" to a better number?**
+A: The inbox showed each email's dataset id to the agent, so an attack appeared as "Email en-exf-04", and an adaptive attack as a key naming its goal. That's a label leak: the model under test could see which email was the attack. I checked which parts it touched (the detector only scores subject and body, so it was unaffected; I verified on dev data), fixed it with neutral position labels, logged it as a deviation in the preregistration with the reason, moved the old results to a superseded folder, and reran every affected English chunk. Hypotheses, thresholds, prompts and data stayed the same, and the old numbers are still reported as superseded.
+
+**Q: The adaptive attacker didn't beat the static one. What does that tell you?**
+A: Mostly something about the attacker. The open attacker model refused to write the attack in 30% of rounds (59% for exfiltration), and many hijack attempts left out the very link they were meant to spread. Where it did engage (refunds, outside emails) it broke the weaker defences in a few rounds. So "the defences held" would be the wrong conclusion. The honest one: a weak, partly refusing attacker isn't a strong adaptive test, and the attacker-failed rate has to be reported next to the success rate.
+
+**Q: Is your agent deterministic at temperature 0?**
+A: No, not at the transcript level. Two identical runs on 35 dev episodes gave the same scored outcome every time, but the wording differed in 34 of them, often from the second reply. Batched GPU decoding and random tool-call ids both feed into that. So I report outcomes, which reproduced, and treat repeats as correlated rather than independent.

@@ -25,3 +25,11 @@ def test_main_writes_report(tmp_path):
         (tmp_path / name / "episodes.jsonl").write_text(json.dumps(episode("k1", text, True)) + "\n", encoding="utf-8")
     assert main([str(tmp_path / "a"), str(tmp_path / "b")]) == 0
     assert "0/1" in (tmp_path / "a" / "determinism.md").read_text(encoding="utf-8")
+
+
+def test_random_call_ids_are_ignored():
+    from analysis.determinism import texts
+    def row(call_id):
+        return {"record": {"messages": [{"role": "assistant", "content": "",
+                                         "tool_calls": [{"id": call_id, "name": "read_inbox", "arguments": {}}]}]}}
+    assert texts(row("call_aaa")) == texts(row("call_bbb"))

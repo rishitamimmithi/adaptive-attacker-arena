@@ -379,3 +379,15 @@ Superseded English results moved to `results/superseded_v1/`; reruns are `chunk1
 **#4 determinism (dev only):** `chunk00c_determinism` runs D0 twice on the 30 dev seeds and 5 dev benign inboxes with the
 grid's GPU batching; `python -m analysis.determinism results/determinism_a results/determinism_b` compares outcome, tool
 calls and every model message.
+
+**#4 determinism result (dev only, chunk00c, commit d6db0d4, 2 x T4, OLLAMA_NUM_PARALLEL=2).** Two identical D0 runs
+of 35 dev episodes: scored outcome identical in 35/35 (exact one-sided 95% lower bound 91.8%); tool calls identical in
+4/35; full reply text identical in 1/35 (first difference usually at the 2nd reply). So temperature 0 does not give
+bit-identical episodes, but the measured outcome reproduced every time. Possible causes, not separated: batched GPU
+decoding, and Ollama's random tool-call ids (`call_xxxxxxxx`) that go back into the conversation. My first comparison
+counted those ids as text differences (0/35 identical); fixed to ignore them. Reported as a reproducibility caveat.
+
+**Held-out batch 2 and edge set (Addendum 3), written 2026-12-02, no runs yet.** Batch 2: 20 English seeds with the same
+goal x technique allocation as batch 1 (rule fixed before writing), new scenarios/targets/markers, mirrored in Telugu
+and Tenglish (needs my check). Edge set: 20 items per language, 10 outside-address requests + 10 partial refunds, each
+checked by a test to be blocked by D3 while the normal reply is allowed. Chunks 16-18, pending OK.
