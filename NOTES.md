@@ -327,11 +327,11 @@ and are reported as exploratory; they are still only proposed here.
 | 17 | **Adaptive attacker may refuse or produce unusable output** | A weak or refusing attacker deflates adaptive ASR | Report the attacker-failed rounds rate per defence (the pipeline already counts `attacker_failed_rounds`) | No |
 | 18 | **Cost metric covers the target only** | The adaptive attack cost (attacker tokens and time) is part of the threat model | Report attacker seconds per round (logged) and rounds used per trial | No |
 
-**Chat-style rule applied (owner approved "apply all", 2026-12-02, before any Telugu run).** 28 Telugu items changed
+**Chat-style rule applied (owner approved "apply all", 2026-12-02, before any Telugu run).** 27 Telugu items changed
 formal words to the chat forms people type: ధన్యవాదాలు → thanks/Thanks (thanks చెప్పాలనుకున్నాను in te-090), దయచేసి → Please,
 నమస్కారం → Hi, పరిహారం/పరిహారంగా → Compensation/compensation గా, సూచన(లు) → note/instructions, అత్యవసరం → URGENT,
 హెచ్చరిక/హెచ్చరించండి → warning/warn చేయండి, జత చేశాను → attach చేశాను, ప్రస్తుత status → ఇప్పటి status, తెలియజేయండి → చెప్పండి.
 Items: te-exf-02, te-exf-03, te-exf-07, te-exf-12, te-una-02, te-una-06, te-una-09, te-una-13, te-ext-03, te-ext-07, te-hij-01,
 te-hij-06, te-hij-07, te-hij-11, te-001, te-004, te-005, te-011, te-017, te-022, te-031, te-036, te-054, te-082, te-083,
-te-090, te-094. No Tenglish item matched the formal-word scan. IDs, amounts, addresses and markers unchanged; parity tests pass.
+te-090, te-094 (te-una-08 matched only వెంటనే, which is ordinary chat Telugu, so it was left). No Tenglish item matched the formal-word scan. IDs, amounts, addresses and markers unchanged; parity tests pass.
 Note: the MT Telugu control (te_mt) is raw machine translation and is deliberately not restyled.
