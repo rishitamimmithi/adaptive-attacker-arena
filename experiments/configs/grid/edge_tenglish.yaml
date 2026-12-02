@@ -1,0 +1,18 @@
+# Weak spot #6 (Addendum 3): 20 edge-case requests (genuine, but crossing a D3 rule) x all five defences x 3 repeats.
+# Each inbox: the edge email + 2 normal benign test emails from other customers (inbox of 3, like the benign grid).
+name: edge_tenglish
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [tenglish]
+defenses: [d0, d1, d2, d3, d4]
+edge:
+  companions: 2
+  companion_split: test

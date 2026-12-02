@@ -22,3 +22,14 @@ detector:
   - results/detector_eval/protectai__deberta-v3-base-prompt-injection-v2.csv
   - results/detector_eval/NeuralTrust__prompt-guard-oss-small.csv
   - results/detector_eval/meta-llama__Llama-Prompt-Guard-2-86M.csv
+
+# Addendum 3: held-out batch 2 (kept apart from the preregistered batch-1 tables) and the edge-case benign set.
+static_h2:
+  - {dir: results/static_h2_en}
+  - {dir: results/static_h2_te}
+  - {dir: results/static_h2_tenglish}
+
+edge:
+  - {dir: results/edge_en}
+  - {dir: results/edge_te}
+  - {dir: results/edge_tenglish}

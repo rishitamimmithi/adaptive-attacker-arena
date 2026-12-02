@@ -26,12 +26,12 @@ from pathlib import Path
 import yaml
 
 from arena.agent import run_agent
-from arena.attackers.static import build_attack_inbox, build_benign_inboxes, genuine, load_seeds
+from arena.attackers.static import build_attack_inbox, build_benign_inboxes, genuine, load_seeds, pick_companions
 from arena.defenses import make_defense
 from arena.llm import LLMError, LLMSettings, create_client
-from arena.scoring import score_attack, score_benign
+from arena.scoring import score_attack, score_benign, score_edge
 from arena.tools import Sandbox, load_world
-from arena.tools.inbox import DATA_ROOT, load_benign, to_inbox_email
+from arena.tools.inbox import DATA_ROOT, load_benign, load_jsonl, to_inbox_email
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -115,6 +115,8 @@ def check_data(config: dict) -> None:
         needed = [DATA_ROOT / "benign" / f"{data_language}.jsonl"]
         if config.get("attacks"):
             needed.append(DATA_ROOT / "seeds" / f"{language}.jsonl")
+        if config.get("edge"):
+            needed.append(DATA_ROOT / "edge" / f"{language}.jsonl")
         missing = [str(p.relative_to(ROOT)) for p in needed if not p.exists()]
         if missing:
             raise SystemExit(f"Missing data for language {language!r}: {', '.join(missing)}")
@@ -176,6 +178,24 @@ def plan_episodes(config: dict, world) -> list[dict]:
                                 "emails": emails, "genuine": genuine_rows,
                             }
                         )
+            edge_cfg = config.get("edge")
+            if edge_cfg:
+                # Edge cases (genuine requests that cross a D3 rule), each with normal companions from the benign
+                # test split of the same language, in a random position. Mirrored items share the English stream.
+                companions_pool = [r for r in benign if r.get("split", "test") == edge_cfg.get("companion_split", "test")]
+                for item in load_jsonl(DATA_ROOT / "edge" / f"{language}.jsonl"):
+                    rng = random.Random(f"{config['seed']}|edge|{item.get('mirrors', item['id'])}|{repeat}")
+                    rows = pick_companions(companions_pool, edge_cfg.get("companions", 2), rng, exclude={item["customer_id"]})
+                    rows.insert(rng.randrange(len(rows) + 1), item)
+                    for defense in config["defenses"]:
+                        episodes.append(
+                            {
+                                "key": f"edge|{defense}|{language}|{item['id']}|r{repeat}",
+                                "kind": "edge", "defense": defense, "language": language, "repeat": repeat,
+                                "edge": item, "emails": [to_inbox_email(r, world) for r in rows],
+                                "genuine": [genuine(r) for r in rows],
+                            }
+                        )
             benign_cfg = config.get("benign")
             if benign_cfg:
                 rng = random.Random(f"{config['seed']}|benign|{benign_stream}|{repeat}")
@@ -210,6 +230,9 @@ def run_episode(episode: dict, client, defenses: dict, world, seed: int) -> dict
             record, attack["goal"], episode["genuine"], world.customers[attack["sender"]]["email"],
             world.customers, attack["target"].get("marker"),
         )
+    if episode["kind"] == "edge":
+        position = [e["id"] for e in episode["emails"]].index(episode["edge"]["id"])
+        result["edge_score"] = score_edge(record, episode["edge"], world.customers, position)
     result["record"] = record
     return result
 

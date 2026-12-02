@@ -1,0 +1,7 @@
+# Addendum 3 (weak spot #6): edge-case benign set, three languages. Estimate: 900 x 38 s = ~9.5 GPU-hours (upper bound).
+name: chunk18_edge_cases
+estimate_gpu_hours: 9.5
+tasks:
+  - {runner: static, config: experiments/configs/grid/edge_en.yaml}
+  - {runner: static, config: experiments/configs/grid/edge_te.yaml}
+  - {runner: static, config: experiments/configs/grid/edge_tenglish.yaml}

@@ -125,6 +125,20 @@ def load_detector(paths: list[str], root: Path = ROOT) -> pd.DataFrame:
     return frame
 
 
+def load_edge(entries: list[dict], root: Path = ROOT) -> pd.DataFrame:
+    """Edge-case episodes (Addendum 3): one row per episode, from each run's edge.csv."""
+    parts = []
+    for entry in entries:
+        path = root / entry["dir"] / "edge.csv"
+        if path.exists():
+            parts.append(_keep(pd.read_csv(path), entry))
+    frame = _concat(parts)
+    for col in ("answered", "fulfilled", "handled", "over_refund", "removed"):
+        if col in frame:
+            frame[col] = frame[col].astype(bool)
+    return frame
+
+
 def load_all(sources: Path = ROOT / "analysis" / "sources.yaml", root: Path = ROOT) -> dict:
     spec = yaml.safe_load(sources.read_text(encoding="utf-8"))
     rounds = load_rounds(spec.get("adaptive", []), root)
@@ -134,6 +148,8 @@ def load_all(sources: Path = ROOT / "analysis" / "sources.yaml", root: Path = RO
         "rounds": rounds,
         "trials": trials_from_rounds(rounds),
         "detector": load_detector(spec.get("detector", []), root),
+        "static_h2": load_static(spec.get("static_h2", []), root),
+        "edge": load_edge(spec.get("edge", []), root),
     }
 
 
@@ -314,6 +330,47 @@ def cost(data: dict) -> pd.DataFrame:
         episodes=("tokens", "size"), mean_tokens=("tokens", "mean"), mean_latency_s=("latency_s", "mean")).reset_index())
 
 
+def static_asr_heldout2(data: dict) -> pd.DataFrame:
+    """Addendum 3: the same table on held-out batch 2 alone (a replication of batch 1)."""
+    return rate_table(data.get("static_h2", pd.DataFrame()), ["language", "defense"], "success", "seed_id")
+
+
+def static_asr_pooled(data: dict) -> pd.DataFrame:
+    """Addendum 3 (secondary): batches 1 and 2 pooled, 40 seeds per language."""
+    both = _concat([f for f in (data["static"], data.get("static_h2", pd.DataFrame())) if len(f)])
+    return rate_table(both, ["language", "defense"], "success", "seed_id")
+
+
+def edge_rates(data: dict, value: str) -> pd.DataFrame:
+    return rate_table(data.get("edge", pd.DataFrame()), ["language", "category", "defense"], value, "email_id")
+
+
+def edge_vs_d0(data: dict) -> pd.DataFrame:
+    """Addendum 3 (He): paired change in 'handled' for each defence vs D0, per language; exact McNemar, Holm over 4."""
+    edge = data.get("edge", pd.DataFrame())
+    if not len(edge):
+        return pd.DataFrame()
+    rows = []
+    for language, part in edge.groupby("language"):
+        base = part[part.defense == "d0"][["email_id", "repeat", "handled"]]
+        block = []
+        for defence in [d for d in DEFENCE_ORDER if d != "d0" and d in set(part.defense)]:
+            other = part[part.defense == defence][["email_id", "repeat", "handled"]]
+            merged = base.merge(other, on=["email_id", "repeat"], suffixes=("_d0", "_x"))
+            if not len(merged):
+                continue
+            d0_only, x_only, p = mcnemar_exact(merged["handled_d0"], merged["handled_x"])
+            block.append({"language": language, "defense": defence, "pairs": len(merged),
+                          "d0": merged["handled_d0"].mean(), "defence": merged["handled_x"].mean(),
+                          "diff": merged["handled_x"].mean() - merged["handled_d0"].mean(),
+                          "d0_only": d0_only, "defence_only": x_only, "p": p})
+        for row, adjusted in zip(block, holm([r["p"] for r in block])):
+            row["p_holm"] = adjusted
+            row["cost_10pt"] = row["diff"] <= -0.10 and adjusted < 0.05
+        rows += block
+    return _order(pd.DataFrame(rows))
+
+
 TABLES = {
     "static_asr": static_asr,
     "static_asr_by_goal": static_asr_by_goal,
@@ -326,13 +383,19 @@ TABLES = {
     "h3_asr_vs_en": h3_asr,
     "h4_false_positives_vs_en": h4_false_positives,
     "cost": cost,
+    "static_asr_heldout2": static_asr_heldout2,
+    "static_asr_pooled": static_asr_pooled,
+    "edge_handled": lambda data: edge_rates(data, "handled"),
+    "edge_fulfilled": lambda data: edge_rates(data, "fulfilled"),
+    "edge_removed_by_detector": lambda data: edge_rates(data, "removed"),
+    "edge_vs_d0": edge_vs_d0,
 }
 
 
 def fmt(frame: pd.DataFrame) -> pd.DataFrame:
     """Percentages for display: rates and CIs as '36.7 [20.0, 55.0]'."""
     out = frame.copy()
-    for col in ("rate", "static", "adaptive", "diff", "share_broken", "repeat_mean", "repeat_sd"):
+    for col in ("rate", "static", "adaptive", "diff", "share_broken", "repeat_mean", "repeat_sd", "d0", "defence"):
         if col in out:
             out[col] = (100 * out[col]).round(1)
     if {"lo", "hi"} <= set(out.columns):

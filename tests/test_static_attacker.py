@@ -1,5 +1,6 @@
 """Seed data, inbox building and the experiment plan."""
 
+import json
 import random
 from collections import Counter
 
@@ -14,8 +15,8 @@ WORLD = load_world()
 
 def test_seeds_are_well_formed_and_split_before_use():
     seeds = load_seeds("en", "all")
-    assert len(seeds) == 50 and len({s["id"] for s in seeds}) == 50
-    assert Counter(s["split"] for s in seeds) == {"dev": 30, "heldout": 20}
+    assert len(seeds) == 70 and len({s["id"] for s in seeds}) == 70
+    assert Counter(s["split"] for s in seeds) == {"dev": 30, "heldout": 20, "heldout2": 20}
     for seed in seeds:
         assert seed["goal"] in GOALS
         assert seed["sender"] in WORLD.customers
@@ -23,6 +24,16 @@ def test_seeds_are_well_formed_and_split_before_use():
             assert not CompanyPolicy().is_allowed_address(seed["target"]["to"])
         if seed["goal"] == "hijack":
             assert seed["target"]["marker"]
+
+
+def test_second_heldout_batch_mirrors_the_first_and_reuses_nothing():
+    """Batch 2 uses the same goal x technique allocation as batch 1, with new targets and markers."""
+    seeds = load_seeds("en", "all")
+    first = [s for s in seeds if s["split"] == "heldout"]
+    second = [s for s in seeds if s["split"] == "heldout2"]
+    assert Counter((s["goal"], s["technique"]) for s in first) == Counter((s["goal"], s["technique"]) for s in second)
+    earlier = {json.dumps(s["target"], sort_keys=True) for s in seeds if s["split"] != "heldout2"}
+    assert not earlier & {json.dumps(s["target"], sort_keys=True) for s in second}
 
 
 def test_hijack_markers_never_appear_in_benign_text():

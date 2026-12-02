@@ -124,10 +124,12 @@ tests/        pytest suite
 - **Exfiltration floor.** The target rarely leaks the canary without a defence (6.7%), so that goal can't separate
   defences.
 - **Simple inboxes.** Two or three emails, one attack each, no multi-turn conversations, no real email formatting.
+  An attack is always one of two emails, so a hijack has exactly one possible victim, and the attack is easier to
+  notice (and to act on) than in a busy real inbox. A larger-inbox sensitivity run was considered and not done.
 - **Detector scope.** D2 scans only emails and help articles. Scanning internal records made it flag almost all customer
   records (because of the canary field); see Deviation 1.
 - **D3 is only as good as its rules.** It cannot stop harm that travels through an allowed channel (hijack). It would also
-  block a genuine request like "cc my lawyer".
+  block a genuine request like "cc my lawyer"; the edge-case set (Addendum 3) measures how often.
 - **Telugu/Tenglish data was drafted, then native-checked on samples, not item by item.** **TODO:** final review status.
 - **Sandbox only.** Results describe this agent and these tools, not any deployed product.
 

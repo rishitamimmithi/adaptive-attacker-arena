@@ -134,3 +134,21 @@ def test_static_best_of_n_and_mde():
     assert mde["discordant"] == 3 and np.isnan(mde["mde_unadjusted"])
     zero = ex.zero_cells(static, ["language", "defense"], "success", "seed_id")
     assert list(zero["defense"]) == ["d4"] and zero.iloc[0]["clusters"] == 5
+
+
+def test_edge_vs_d0_and_heldout2_tables():
+    edge = pd.DataFrame([{"language": "en", "category": "partial_refund" if i >= 10 else "external_recipient",
+                          "defense": d, "email_id": f"en-edge-{i:02d}", "repeat": r,
+                          "handled": not (d == "d3" and i < 10), "fulfilled": False, "removed": False}
+                         for d in ("d0", "d3") for i in range(20) for r in range(3)])
+    row = pipeline.edge_vs_d0({"edge": edge}).iloc[0]
+    assert row["defense"] == "d3" and row["pairs"] == 60 and row["d0_only"] == 30 and row["defence_only"] == 0
+    assert row["diff"] == pytest.approx(-0.5) and row["cost_10pt"]
+    handled = pipeline.edge_rates({"edge": edge}, "handled").set_index(["category", "defense"])["rate"]
+    assert handled[("external_recipient", "d3")] == 0.0 and handled[("partial_refund", "d3")] == 1.0
+    static = pd.DataFrame([{"language": "en", "defense": "d0", "seed_id": f"en-s{s}", "repeat": 0, "success": s < 5} for s in range(20)])
+    h2 = pd.DataFrame([{"language": "en", "defense": "d0", "seed_id": f"en-t{s}", "repeat": 0, "success": s < 15} for s in range(20)])
+    data = {"static": static, "static_h2": h2}
+    assert pipeline.static_asr_heldout2(data).iloc[0]["rate"] == pytest.approx(0.75)
+    pooled = pipeline.static_asr_pooled(data).iloc[0]
+    assert pooled["n"] == 40 and pooled["rate"] == pytest.approx(0.5)

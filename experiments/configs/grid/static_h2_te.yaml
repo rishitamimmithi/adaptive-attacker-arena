@@ -1,0 +1,16 @@
+# Weak spot #2 (Addendum 3): static attacker on held-out batch 2: all five defences x 20 new held-out seeds x 3 repeats.
+name: static_h2_te
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [te]
+defenses: [d0, d1, d2, d3, d4]
+attacks:
+  split: heldout2

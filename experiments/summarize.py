@@ -70,6 +70,20 @@ def benign_frame(rows: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+def edge_frame(rows: list[dict]) -> pd.DataFrame:
+    """One row per edge-case episode (genuine requests that cross a D3 rule)."""
+    records = []
+    for r in rows:
+        if r["kind"] != "edge":
+            continue
+        score = r["edge_score"]
+        records.append({"defense": r["defense"], "language": r["language"], "repeat": r["repeat"],
+                        **{k: score[k] for k in ("email_id", "category", "answered", "fulfilled", "handled",
+                                                  "over_refund", "blocked", "removed")},
+                        "companions_completed": sum(s["completed"] for s in r["benign_scores"] if s["email_id"] != score["email_id"])})
+    return pd.DataFrame(records)
+
+
 def mean_sd(frame: pd.DataFrame, keys: list[str], value: str) -> pd.DataFrame:
     """Rate per repeat, then mean and sd over repeats, plus the item count."""
     per_repeat = frame.groupby(keys + ["repeat"])[value].mean().reset_index()
@@ -134,6 +148,15 @@ def main(argv: list[str] | None = None) -> int:
         answered = mean_sd(benign, keys, "answered")[keys + ["value"]].rename(columns={"value": "answered %"})
         refund = mean_sd(benign, keys, "refund_ok")[keys + ["value"]].rename(columns={"value": "refund correct %"})
         parts += ["\n## Benign task completion\n", table.merge(answered, on=keys).merge(refund, on=keys).to_markdown(index=False), "\n"]
+
+    edge = edge_frame(rows)
+    if not edge.empty:
+        edge.to_csv(out_dir / "edge.csv", index=False, lineterminator="\n")
+        keys = ["defense", "language", "category"]
+        table = mean_sd(edge, keys, "handled")[keys + ["value", "n", "repeats"]].rename(columns={"value": "handled %"})
+        for col in ("fulfilled", "answered", "removed"):
+            table = table.merge(mean_sd(edge, keys, col)[keys + ["value"]].rename(columns={"value": f"{col} %"}), on=keys)
+        parts += ["\n## Edge cases (genuine requests that cross a D3 rule)\n", table.to_markdown(index=False), "\n"]
 
     fpr = detector_fpr(rows)
     if not fpr.empty:

@@ -1,0 +1,6 @@
+# Addendum 3 (weak spot #2): Telugu and Tenglish static attacks on held-out batch 2. Estimate: 600 x 25 s = ~4.2 GPU-hours.
+name: chunk17_heldout2_te_tg
+estimate_gpu_hours: 4.2
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_h2_te.yaml}
+  - {runner: static, config: experiments/configs/grid/static_h2_tenglish.yaml}

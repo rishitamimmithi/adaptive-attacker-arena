@@ -1,0 +1,5 @@
+# Addendum 3 (weak spot #2): English static attacks on held-out batch 2. Estimate: 300 x 20 s = ~1.7 GPU-hours.
+name: chunk16_heldout2_en
+estimate_gpu_hours: 1.7
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_h2_en.yaml}
