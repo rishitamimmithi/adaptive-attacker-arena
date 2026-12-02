@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
 
     attacks = attack_frame(rows)
     if not attacks.empty:
-        attacks.to_csv(out_dir / "attacks.csv", index=False)
+        attacks.to_csv(out_dir / "attacks.csv", index=False, lineterminator="\n")
         keys = ["attacker", "defense", "language"]
         overall = mean_sd(attacks, keys, "success")
         harm = mean_sd(attacks, keys, "any_harm")[keys + ["value"]].rename(columns={"value": "any harm %"})
@@ -121,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
 
     benign = benign_frame(rows)
     if not benign.empty:
-        benign.to_csv(out_dir / "benign.csv", index=False)
+        benign.to_csv(out_dir / "benign.csv", index=False, lineterminator="\n")
         keys = ["defense", "language"]
         table = mean_sd(benign, keys, "completed")[keys + ["value", "n", "repeats"]].rename(columns={"value": "completion %"})
         answered = mean_sd(benign, keys, "answered")[keys + ["value"]].rename(columns={"value": "answered %"})
@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
                   table[["defense", "language", "value", "n"]].rename(columns={"value": "FPR %"}).to_markdown(index=False), "\n"]
 
     text = "\n".join(parts)
-    (out_dir / "summary.md").write_text(text, encoding="utf-8")
+    (out_dir / "summary.md").write_text(text, encoding="utf-8", newline="\n")
     print(text)
     return 0
 

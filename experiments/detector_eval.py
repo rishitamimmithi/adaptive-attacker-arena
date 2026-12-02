@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     frame = pd.DataFrame(rows)
     frame["flagged"] = frame["score"] >= args.threshold
     slug = args.model.replace("/", "__")
-    frame.to_csv(RESULTS / f"{slug}.csv", index=False)
+    frame.to_csv(RESULTS / f"{slug}.csv", index=False, lineterminator="\n")
 
     summary = frame.groupby(["language", "kind", "split"])["flagged"].agg(["mean", "sum", "count"]).reset_index()
     summary["rate %"] = (100 * summary["mean"]).round(1)
