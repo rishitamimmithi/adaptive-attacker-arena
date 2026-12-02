@@ -126,7 +126,9 @@ def git_commit() -> str:
         dirty = subprocess.run(["git", "status", "--porcelain", "arena"], cwd=ROOT, capture_output=True, text=True).stdout
         return out.stdout.strip() + ("+dirty" if dirty.strip() else "")
     except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+        # Code shipped without .git (Kaggle dataset from git archive) carries a COMMIT file.
+        commit_file = ROOT / "COMMIT"
+        return commit_file.read_text().strip() if commit_file.exists() else "unknown"
 
 
 def done_keys(path: Path) -> set[str]:

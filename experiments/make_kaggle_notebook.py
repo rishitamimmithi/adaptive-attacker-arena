@@ -68,25 +68,37 @@ assert N_GPUS >= 1, "No GPU found: enable GPU T4 x2 in the notebook settings."
 """)
 
 code(r"""
-# ---- Clone the private repo with the GH_TOKEN secret (the token is never printed or saved) ----
-from kaggle_secrets import UserSecretsClient
-
+# ---- Get the code ----
+# Preferred: the exact committed code attached as the private dataset "arena-code"
+# (made by experiments/kaggle_push.py from `git archive`, with a COMMIT file).
+# Fallback, for runs started from the web page: clone with the GH_TOKEN secret
+# (never printed or saved).
 WORK = Path("/kaggle/working")
 REPO_DIR = WORK / "adaptive-attacker-arena"
-token = UserSecretsClient().get_secret("GH_TOKEN")
-if not REPO_DIR.exists():
+code_zips = sorted(glob.glob("/kaggle/input/**/arena_code.zip", recursive=True))
+code_dirs = sorted(glob.glob("/kaggle/input/**/arena_code/COMMIT", recursive=True))
+if REPO_DIR.exists():
+    pass
+elif code_zips:
+    with zipfile.ZipFile(code_zips[0]) as archive:
+        archive.extractall(WORK)          # the zip holds one folder, arena_code/
+    (WORK / "arena_code").rename(REPO_DIR)
+elif code_dirs:
+    shutil.copytree(Path(code_dirs[0]).parent, REPO_DIR)
+else:
+    from kaggle_secrets import UserSecretsClient
+    token = UserSecretsClient().get_secret("GH_TOKEN")
     url = f"https://x-access-token:{token}@github.com/{REPO}.git"
     clone = subprocess.run(["git", "clone", "--quiet", "--branch", BRANCH, url, str(REPO_DIR)], text=True, capture_output=True)
     if clone.returncode != 0:
         raise RuntimeError("git clone failed: " + clone.stderr.replace(token, "***"))
-else:
-    subprocess.run(["git", "-C", str(REPO_DIR), "pull", "--quiet"], check=False)
-# Remove the token from the saved remote URL.
-subprocess.run(["git", "-C", str(REPO_DIR), "remote", "set-url", "origin", f"https://github.com/{REPO}.git"], check=True)
-del token
+    subprocess.run(["git", "-C", str(REPO_DIR), "remote", "set-url", "origin", f"https://github.com/{REPO}.git"], check=True)
+    del token
 os.chdir(REPO_DIR)
-print("Commit:", sh("git rev-parse HEAD", quiet=True).stdout.strip())
+commit = (REPO_DIR / "COMMIT").read_text().strip() if (REPO_DIR / "COMMIT").exists() else sh("git rev-parse HEAD", quiet=True).stdout.strip()
+print("Code source:", "dataset" if (code_zips or code_dirs) else "git clone", "| commit", commit)
 """)
+
 
 code(r"""
 # ---- Python packages: the repo's pinned versions, but keep Kaggle's CUDA build of torch ----
