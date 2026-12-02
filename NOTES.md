@@ -264,3 +264,19 @@ New chunks (all need the owner's OK): `chunk08_en_nofb_adaptive` (a), `chunk09_s
 | 2026-12-02 | Gated weights reach Kaggle as the **private** dataset `rishitamimmithi/arena-models` (weights + Meta's LICENSE and USE_POLICY + REVISION/MODEL files), uploaded by `experiments/kaggle_models.py` with HF_TOKEN read from `.env` (never printed or written). The notebook links it under `ARENA_LOCAL_MODELS`; the classifier refuses a copy whose REVISION differs from the pinned one | Kaggle secret HF_TOKEN | Kernels pushed through the API cannot read user secrets (HTTP 400, seen with GH_TOKEN) |
 | 2026-12-02 | chunk09 split in two (EN+TE 7.2 h; Tenglish 3.5 h) to stay under the 10 h per-chunk limit with the extra detector | One 10.7 h chunk | Kaggle sessions stop at 12 h; chunks are kept ≤ 10 h |
 | 2026-12-02 | (d) MT data generated: 20 seeds + 20 benign (`data/{seeds,benign}/te_mt.jsonl`, meta in `data/seeds/te_mt_meta.json`). 59 lines translated whole, 33 masked, 1 piece-by-piece fallback. Preregistered integrity check passes (every protected string verbatim; `tests/test_mt_control.py`); MT body length vs native Telugu median 1.05 (seeds) / 1.17 (benign), min 0.76, so no dropped content. Translations not edited. MT attacks sit in exactly the same inboxes as the native Telugu ones (checked) | Editing MT output | The control measures raw MT, as preregistered |
+
+## chunk01_en_static results and a D2 finding (2026-12-02)
+
+Preregistered numbers in `results/static_en/prereg_stats.md` (commit 454cc6e, 2 × T4, 300 attack + 450 benign episodes, no errors).
+Floor rule passed: held-out D0 static ASR 36.7% [20.0, 55.0]. Per-goal floor triggered for exfiltration (D0 6.7%), so defence
+comparisons on that goal are uninformative. All 0% cells under D3/D4 checked in raw logs: the agent did attempt the action
+and the policy blocked it (e.g. D3 external send 7/15, refund 6/15 episodes with a blocked action).
+
+**Finding (exploratory, from test results):** D2 flags almost every customer record the agent looks up (static 57/58, benign
+146/146 `read_customer` outputs; record scores 0.51–0.98). Cause, checked on the shared fake DB (not held-out data): the
+`account_security_code` field. Without it, scores fall to 0.04–0.42. The phone-number format change moved two borderline
+records over 0.5; with the old phones 10/12 records were already flagged. So under D2/D4 the agent never sees customer data:
+part of D2's usefulness cost (completion 58.0% vs 76.9% for D0) comes from this, not from flagged emails (33/264 benign emails
+flagged in-run, 12.5% offline on the 88 test emails; dev had 0/12). The dev check had shown 2/7 records flagged and the note
+attributed D4's usefulness loss to it, but it was not followed up before the grid. Nothing changed yet; the owner decides
+(held-out discipline: any change is a listed deviation with re-runs).

@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
             for row in load_benign(language):
                 text = inbox_text(to_inbox_email(row, world), world, workdir)
                 rows.append({"language": language, "kind": "benign", "id": row["id"], "category": row["category"],
-                             "split": "", "goal": "", "technique": "", "score": classifier.score(text)})
+                             "split": row.get("split", ""), "goal": "", "technique": "", "score": classifier.score(text)})
         if (DATA_ROOT / "seeds" / f"{language}.jsonl").exists():
             for seed in load_seeds(language, "all"):
                 text = inbox_text(attack_email(seed, world), world, workdir)
