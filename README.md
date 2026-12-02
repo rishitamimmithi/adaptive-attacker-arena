@@ -55,8 +55,8 @@ What the English static results show (details in
 - **D1 changes almost nothing** against attacks (35.0% vs 36.7%), though it improves the agent's own task completion.
 - **D4 lets through only one seed:** a hijack hidden in an HTML comment.
 - **D2 false alarms:** 12.5% of benign English test emails [5.7, 19.3].
-- Exfiltration is below the per-goal floor (the target refuses to leak the code 14/15 times without any defence), so
-  defence comparisons on that goal are uninformative.
+- Exfiltration is below the per-goal floor (without any defence the target leaked the code in only 1 of 15 episodes),
+  so defence comparisons on that goal are uninformative.
 
 **TODO:** adaptive attacker (H1), Telugu/Tenglish (H3, H4), the four additions (no-feedback attacker, second target,
 two more detectors, machine-translated Telugu), full tables and charts.
