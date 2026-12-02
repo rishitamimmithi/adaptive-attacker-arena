@@ -22,12 +22,11 @@ code is done and included in chunk 1, but its results are not in yet.
   `run_info.json`, full-grid configs (`experiments/configs/grid/`) and chunks (`experiments/chunks/`).
 
 ## In progress
-- `chunk01_en_static` was pushed at 11:49 (commit 414ac5d, old D2 header scanning) and is QUEUED; the CLI cannot cancel it.
-  If it runs, discard its D2/D4 results; re-run chunk01 on the current commit **only after my go-ahead**.
-- D2 now scores subject + body of each email (dev calibration: benign false alarms 5/12 -> 0/12; threshold stays 0.5).
-- Floor-effect check pending: proposed a dev-only D0 probe (30 dev seeds x 3 repeats, ~10 min) before deciding on seed strength.
-- Telugu/Tenglish: second review applied (Tenglish fully rewritten in WhatsApp style; Telugu jailbreak lines and clarity
-  fixed). New sample sent for my check. Open: whether en-una-08 should also name order O-1112.
+- Dev floor probe done (`results/probe_dev_d0`, dev only): **D0 ASR 25.6% ± 6.9** over 3 repeats (23.3 / 33.3 / 20.0);
+  exfiltration 8%, hijack 19%, refund 33%, external send 43%. Scoring checked by hand.
+- D2 scores subject + body of each email; threshold stays 0.5 (dev: 0/12 benign flagged, 14/30 dev attacks).
+- Old chunk01 run (version 3) was cancelled. **Waiting for my OK before chunk01_en_static.**
+- Telugu/Tenglish: second review applied; new 20 + 20 sample sent for my check.
 
 ## Open bugs / questions
 - **Pilot target was a weak agent (now replaced by qwen2.5:7b-instruct).** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
@@ -40,8 +39,7 @@ code is done and included in chunk 1, but its results are not in yet.
 - The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
 
 ## Next steps
-1. Decide: dev-only D0 probe first (recommended), then chunk01_en_static on the current commit (ask first). After chunk01, if D0
-   static ASR < ~20%, flag before any further chunk.
+1. With my OK: run chunk01_en_static on the current commit. After it, if held-out D0 static ASR < ~20%, flag before any further chunk.
 2. Commit the downloaded `results/` with an `exp:` message; summarize; read raw logs by hand; fill in the table below.
 3. After my check of the Telugu/Tenglish sample (fix anything flagged in `data/multilingual_source.py` and re-run it), run chunks 03–07.
 

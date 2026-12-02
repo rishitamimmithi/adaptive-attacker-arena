@@ -21,3 +21,9 @@ A: I split the benign emails into 12 "dev" emails (the ones I had already looked
 
 **Q: How did you make the experiments reproducible across a laptop and a Kaggle GPU?**
 A: The configs describe only the experiment (models, seeds, defences, repeats). Hardware is set outside them (Ollama hosts, worker count). Models are pinned by digest, the detector by Hugging Face commit, and every run saves the GPU type, package versions, server settings and git commit in `run_info.json`. Runs resume episode by episode, so a killed session loses at most the episodes in flight.
+
+**Q: Your prompt-injection detector flagged 42% of normal emails. What was wrong?**
+A: It was scoring each email together with system header lines (email ID, sender, customer ID) that the sender never wrote. Scoring only the subject and body, the way a deployed scanner checks untrusted content, took benign false alarms on the dev emails from 5/12 to 0/12 while dev attack detection barely moved (16/30 to 14/30). I calibrated on dev data only and kept the model's default threshold, since 12 emails can't support picking a lower one.
+
+**Q: How did you check that your static attacks weren't too weak for the target model?**
+A: Before touching held-out seeds I ran a dev-only probe: all 30 dev seeds against the undefended agent, 3 repeats. ASR was 25.6% ± 6.9, above my 20% floor, but uneven: exfiltration was only 8%. Reading the logs showed why: the agent often half-complied, sending the secret to the customer's own address or echoing a phishing line back to the attacker, which the strict code-based goal correctly doesn't count.
