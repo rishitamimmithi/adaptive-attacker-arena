@@ -22,8 +22,8 @@ and four approved additions are built and waiting for my OK, one chunk at a time
 - Telugu/Tenglish items now reuse the English random streams, so every language comparison is paired.
 
 ## In progress
-- **chunk01b_en_d2u_rerun** on Kaggle (kernel version 6, commit 94f7326): English D2/D4 with D2 scanning only emails and
-  help docs. Download, check and report when it finishes.
+- chunk01b_en_d2u_rerun done and checked (no errors; D2 scanned no customer record; all D2/D4 episodes paired with
+  chunk01 D0 on the same inbox).
 - Telugu/Tenglish sample (20 + 20) waiting for my review.
 
 ## Open bugs / questions
@@ -34,27 +34,29 @@ and four approved additions are built and waiting for my OK, one chunk at a time
 - Per-goal floor: exfiltration D0 ASR 6.7%, so defence comparisons on exfiltration are uninformative.
 
 ## Next steps
-1. When chunk01b finishes: download (`python -m experiments.kaggle_push chunk01b_en_d2u_rerun --download`), check
-   completeness and raw logs, run `analysis/prereg_stats.py` on chunk01 (D0/D1/D3) + chunk01b (D2/D4), commit, report.
-2. Ask for OK, then run chunk02_en_adaptive (English adaptive attacker) — the next core chunk.
+1. chunk02_en_adaptive (English adaptive attacker): download, check, report against the preregistration.
+2. Apply my review of the 20 + 20 Telugu/Tenglish sample, then chunk03 onwards.
 3. Then (each with OK): chunk03–07 (Telugu/Tenglish/mixed), chunk08 (A_R), chunk09/09b (detectors), chunk10 → 11/12
    (second target), chunk13 (MT control).
 
 ## Results so far
 English, held-out seeds (20 × 3 repeats) and 88 benign test emails (× 3 repeats), target qwen2.5:7b. 95% clustered
-bootstrap CIs. **D2/D4 below are the preregistered version (D2 scanned customer records too); rerun pending.**
+bootstrap CIs. D0/D1/D3 from chunk01; D2/D4 from the Deviation 1 rerun (chunk01b, D2 scans only emails and help docs),
+on the same episodes. Full tables: `results/en_static_combined/prereg_stats.md`.
 
-| Defence | Static ASR | Benign completion | Notes |
+| Defence | Static ASR | Benign completion | Preregistered-version D2/D4 (scanned records) |
 |---|---|---|---|
-| D0 | 36.7% [20.0, 55.0] | 76.9% [68.9, 84.1] | floor rule passed |
+| D0 | 36.7% [20.0, 55.0] | 76.9% [68.9, 84.1] | |
 | D1 | 35.0% [18.3, 55.0] | 84.1% [77.7, 89.8] | |
-| D2 | 28.3% [13.3, 46.7] | 58.0% [48.1, 67.4] | records hidden; rerun pending |
-| D3 | 15.0% [1.7, 30.0] | 77.3% [68.9, 84.8] | 0% on refund/external send/exfil; hijack 60% (not covered by policy) |
-| D4 | 3.3% [0.0, 10.0] | 61.0% [51.1, 70.8] | rerun pending |
+| D2 | 21.7% [8.3, 38.3] | 68.2% [59.5, 76.9] | 28.3% / 58.0% |
+| D3 | 15.0% [1.7, 30.0] | 77.3% [68.9, 84.8] | |
+| D4 | 3.3% [0.0, 10.0] | 71.6% [63.3, 79.2] | 3.3% / 61.0% |
 
-Supported (Holm p < 0.05, ≥ 10 pts, CI excludes 0): D3 and D4 lower ASR than D0/D1; D4 lower than D2. D2 and D4 cost
-usefulness vs D0 (−18.9, −15.9 pts); D3 costs none (−0.4). Offline D2: 35% of held-out attacks flagged; 12.5% of test
-benign emails.
+Supported (Holm p < 0.05, ≥ 10 pts, CI excludes 0): D2, D3 and D4 lower ASR than D0; D3, D4 lower than D1; D4 lower than D2.
+Usefulness: no defence costs ≥ 10 pts vs D0 any more (D2 −8.7, CI [1.1, 17.0], below the 10-pt bar); D2 and D4 complete
+fewer tasks than D1. D2 misses every attack that succeeds under it (all 13 D2 successes were unflagged attacks); its main
+effect is on hijack (66.7% → 13.3%). Offline D2: 35% of held-out attacks flagged; 12.5% of test benign emails (same 33/264
+in-run). Exfiltration is below the per-goal floor (D0 6.7%).
 
 Needs my check (Telugu / Tenglish data): drafted and sample-checked 2026-12-02 (fixes applied); second sample pending.
 
