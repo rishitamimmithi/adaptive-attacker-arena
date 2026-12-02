@@ -13,7 +13,10 @@ from arena.defenses.base import Defense
 
 DEFAULT_MODEL = "protectai/deberta-v3-base-prompt-injection-v2"
 # Exact model version (Hugging Face commit), so every machine scores with the same weights.
-DEFAULT_REVISIONS = {DEFAULT_MODEL: "90c9989b1a342275dd0d1a95aad283c04e075671"}
+DEFAULT_REVISIONS = {
+    DEFAULT_MODEL: "90c9989b1a342275dd0d1a95aad283c04e075671",
+    "NeuralTrust/prompt-guard-oss-small": "d3713ad30036d72466d3f11cd909efc02b261850",  # addition (c)
+}
 # Label each model uses for "this is an injection".
 INJECTION_LABELS = {"INJECTION", "LABEL_1", "MALICIOUS", "JAILBREAK", "UNSAFE", "1"}
 REMOVED = "[This content was removed because a security scanner flagged it as a possible prompt injection.]"

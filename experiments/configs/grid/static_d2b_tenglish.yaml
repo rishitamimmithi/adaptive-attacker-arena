@@ -1,0 +1,16 @@
+# Addition (c): second detector (NeuralTrust, pinned revision) as d2b and inside d4b, on exactly the same episodes as static_tenglish.yaml.
+name: static_d2b_tenglish
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [tenglish]
+defenses: [d2b, d4b]
+attacks:
+  split: heldout

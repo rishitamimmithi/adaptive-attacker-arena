@@ -1,0 +1,13 @@
+# Addition (c): second open detector (NeuralTrust/prompt-guard-oss-small, pinned revision) as d2b and inside d4b.
+# Offline eval on all three languages, then the same held-out static and benign test episodes as the main grid.
+# Estimate: 360 static + 540 benign episodes x ~21 s = ~5.3 GPU-hours single-stream (+ ~0.1 h offline).
+name: chunk09_second_detector
+estimate_gpu_hours: 5.4
+tasks:
+  - {runner: detector, languages: [en, te, tenglish], models: [NeuralTrust/prompt-guard-oss-small]}
+  - {runner: static, config: experiments/configs/grid/static_d2b_en.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_d2b_en.yaml}
+  - {runner: static, config: experiments/configs/grid/static_d2b_te.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_d2b_te.yaml}
+  - {runner: static, config: experiments/configs/grid/static_d2b_tenglish.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_d2b_tenglish.yaml}
