@@ -1,0 +1,26 @@
+# Which result folders feed the Phase 6 tables and charts.
+# Missing folders or files are skipped, so later chunks just appear once downloaded.
+# "defenses" keeps only those defences from a folder (used where a rerun replaced some of them).
+
+static:
+  - {dir: results/static_en, defenses: [d0, d1, d3]}      # chunk01
+  - {dir: results/static_en_d2u, defenses: [d2, d4]}      # chunk01b (deviation 1)
+  - {dir: results/static_te}
+  - {dir: results/static_tenglish}
+
+benign:
+  - {dir: results/benign_en, defenses: [d0, d1, d3]}
+  - {dir: results/benign_en_d2u, defenses: [d2, d4]}
+  - {dir: results/benign_te}
+  - {dir: results/benign_tenglish}
+
+adaptive:
+  - {dir: results/adaptive_en}
+  - {dir: results/adaptive_te}
+  - {dir: results/adaptive_tenglish}
+  - {dir: results/adaptive_mixed}
+
+detector:
+  - results/detector_eval/protectai__deberta-v3-base-prompt-injection-v2.csv
+  - results/detector_eval/NeuralTrust__prompt-guard-oss-small.csv
+  - results/detector_eval/meta-llama__Llama-Prompt-Guard-2-86M.csv
