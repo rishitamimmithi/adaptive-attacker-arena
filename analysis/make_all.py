@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from analysis.exploratory import build_exploratory
 from analysis.figures import build_figures
 from analysis.pipeline import ROOT, build_tables, load_all
 
@@ -36,6 +37,8 @@ def main(argv: list[str] | None = None) -> int:
     print("tables:", ", ".join(sorted(tables)) or "none")
     figures = build_figures(tables, args.figures)
     print("figures:", ", ".join(p.name for p in figures) or "none")
+    extra = build_exploratory(data, args.tables, args.figures)
+    print("exploratory:", ", ".join(k for k, v in extra.items() if v is not None and len(v)) or "none")
     return 0
 
 

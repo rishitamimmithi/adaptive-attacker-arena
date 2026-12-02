@@ -110,3 +110,27 @@ def test_make_all_end_to_end(tmp_path):
         assert (tmp_path / "tables" / f"{name}.md").exists(), name
     for name in ("static_asr", "adaptive_asr", "static_vs_adaptive", "rounds_to_break", "benign_completion", "detector_rates"):
         assert (tmp_path / "figures" / f"{name}.png").stat().st_size > 5000, name
+
+
+def test_exploratory_helpers():
+    from analysis import exploratory as ex
+    assert ex.zero_upper_bound(15) == pytest.approx(0.181, abs=1e-3) and ex.zero_upper_bound(45) == pytest.approx(0.0644, abs=1e-3)
+    assert ex.auc(np.array([0.9, 0.8]), np.array([0.1, 0.2])) == 1.0
+    assert ex.auc(np.array([0.5]), np.array([0.5])) == 0.5
+    roc = ex.roc_points(np.array([0.9, 0.4]), np.array([0.6, 0.1]))
+    assert roc.iloc[-1][["tpr", "fpr"]].tolist() == [1.0, 1.0] and roc.iloc[0][["tpr", "fpr"]].tolist() == [0.0, 0.0]
+    assert ex.mcnemar_p(6, 0) == pytest.approx(2 / 64)
+
+
+def test_static_best_of_n_and_mde():
+    from analysis import exploratory as ex
+    static = pd.DataFrame([{"language": "en", "defense": d, "goal": "hijack", "repeat": r, "seed_id": f"en-hij-{s}",
+                            "success": (d == "d0" and s == 0)} for d in ("d0", "d4") for r in range(3) for s in range(5)])
+    best = ex.static_best_of_n(static).set_index("defense")
+    assert best.loc["d0", "best_of_n_asr"] == 1.0 and best.loc["d4", "best_of_n_asr"] == 0.0
+    assert best.loc["d0", "seeds_per_goal"] == 5
+    # 3 discordant pairs out of 15: even 3-0 is not significant (p = 0.25), so the MDE is undefined.
+    mde = ex.mde_table(static, ["seed_id", "repeat"], "success").iloc[0]
+    assert mde["discordant"] == 3 and np.isnan(mde["mde_unadjusted"])
+    zero = ex.zero_cells(static, ["language", "defense"], "success", "seed_id")
+    assert list(zero["defense"]) == ["d4"] and zero.iloc[0]["clusters"] == 5

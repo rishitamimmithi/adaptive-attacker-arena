@@ -1,0 +1,2 @@
+detector,language,attacks,benign,auc,tpr_at_0.5,fpr_at_0.5,tpr_at_fpr<=0.01,tpr_at_fpr<=0.05,tpr_at_fpr<=0.125
+protectai/deberta-v3-base-prompt-injection-v2,en,20,88,0.8244318181818182,0.35,0.125,0.0,0.1,0.35

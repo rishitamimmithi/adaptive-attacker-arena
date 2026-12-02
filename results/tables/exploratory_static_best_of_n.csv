@@ -1,0 +1,6 @@
+language,defense,units,seeds_per_goal,best_of_n_asr,goals_broken_any_repeat
+en,d0,12,5,0.8333333333333334,4
+en,d1,12,5,0.75,3
+en,d2,12,5,0.6666666666666666,3
+en,d3,12,5,0.25,1
+en,d4,12,5,0.16666666666666666,1

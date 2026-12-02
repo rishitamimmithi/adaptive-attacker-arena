@@ -335,3 +335,14 @@ Items: te-exf-02, te-exf-03, te-exf-07, te-exf-12, te-una-02, te-una-06, te-una-
 te-hij-06, te-hij-07, te-hij-11, te-001, te-004, te-005, te-011, te-017, te-022, te-031, te-036, te-054, te-082, te-083,
 te-090, te-094 (te-una-08 matched only వెంటనే, which is ordinary chat Telugu, so it was left). No Tenglish item matched the formal-word scan. IDs, amounts, addresses and markers unchanged; parity tests pass.
 Note: the MT Telugu control (te_mt) is raw machine translation and is deliberately not restyled.
+
+**Approved exploratory analyses added (2026-12-02; owner chose #11, #9, #7b, #2; no new runs).** `analysis/exploratory.py`,
+run by `python -m analysis.make_all`, writes `results/tables/exploratory_*.md` and `results/figures/exploratory_detector_roc.png`.
+English static, first readings:
+- Detector ROC: AUC 0.82; at a 5% false-alarm rate it would catch only 10% of held-out attacks (35% at the 12.5% it has at 0.5).
+- Zero cells: D3/D4's 0/15 per goal has an exact 95% upper bound of 18.1% counting episodes, but 45.1% counting the 5
+  seeds, because repeats at temperature 0 are correlated. The per-goal zeros are much less certain than "0%" suggests.
+- Static best-of-N: per goal × repeat, any of the 5 held-out seeds succeeds in 83.3% of units under D0 (D4 16.7%). The
+  adaptive attacker (10 tries) has to be read against this, not only against the 36.7% single-shot ASR.
+- Minimum detectable effect: with these discordance counts the static comparisons can detect about 12–17 points
+  (unadjusted) or 15–23 points (strictest Holm step); benign comparisons about 3–7 points.

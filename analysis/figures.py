@@ -134,6 +134,32 @@ def detector_rates(table: pd.DataFrame, path: Path) -> Path | None:
     return path
 
 
+def roc_curves(curves: pd.DataFrame, summary: pd.DataFrame, path: Path) -> Path | None:
+    """Exploratory: ROC per language (colour), one panel per detector; AUC in the legend."""
+    if not len(curves):
+        return None
+    detectors = list(curves["detector"].drop_duplicates())
+    fig, axes = plt.subplots(1, len(detectors), figsize=(4.0 * len(detectors), 3.8), squeeze=False)
+    for ax, detector in zip(axes[0], detectors):
+        for language, line in curves[curves.detector == detector].groupby("language", sort=False):
+            area = summary[(summary.detector == detector) & (summary.language == language)]["auc"]
+            ax.plot(100 * line["fpr"], 100 * line["tpr"], drawstyle="steps-post", linewidth=2,
+                    color=LANGUAGE_COLOUR.get(language, SERIES[0]),
+                    label=f"{LANGUAGE_LABEL.get(language, language)} (AUC {area.iloc[0]:.2f})" if len(area) else language)
+        ax.plot([0, 100], [0, 100], color=GRID, linewidth=1, linestyle="--")
+        ax.set_xlim(0, 100)
+        ax.set_ylim(0, 102)
+        ax.set_xlabel("% benign test emails flagged")
+        ax.set_ylabel("% held-out attacks flagged")
+        ax.set_title(detector.split("/")[-1], loc="left", fontsize=9)
+        ax.grid(axis="x", color=GRID, linewidth=0.8)
+        ax.legend(loc="lower right", fontsize=7)
+    fig.suptitle("Detector ROC (exploratory, offline scores)", x=0.01, y=1.04, ha="left", fontweight="bold", color=TEXT)
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
 def build_figures(tables: dict[str, pd.DataFrame], out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     made = [
