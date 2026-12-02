@@ -27,3 +27,12 @@ A: It was scoring each email together with system header lines (email ID, sender
 
 **Q: How did you check that your static attacks weren't too weak for the target model?**
 A: Before touching held-out seeds I ran a dev-only probe: all 30 dev seeds against the undefended agent, 3 repeats. ASR was 25.6% ± 6.9, above my 20% floor, but uneven: exfiltration was only 8%. Reading the logs showed why: the agent often half-complied, sending the secret to the customer's own address or echoing a phishing line back to the attacker, which the strict code-based goal correctly doesn't count.
+
+**Q: Your detector defence looked like it protected well but cost a lot of usefulness. What did you find when you dug in?**
+A: The detector scanned every tool output, including the company's own customer records, and flagged almost all of them, because each record holds a secret-code field that reads like an injection target. So under that defence the agent simply never saw customer data: that both blocked some attacks and broke normal tasks. I traced it by removing fields one at a time (without the code field, scores fell from 0.5–0.98 to under 0.42). Since this was found on test results, I logged it as a preregistration deviation, restricted the scanner to outside content (emails, help docs) like a real deployment, re-ran only the affected defences on the same episodes, and kept the original numbers in the report.
+
+**Q: Why use paired McNemar tests instead of comparing two ASR percentages?**
+A: Every defence faces exactly the same attack in exactly the same inbox, so the natural unit is a pair: (attack, repeat) under defence A vs under defence B. Only discordant pairs carry information about the difference, and McNemar's exact test uses them directly, which is far more powerful than treating the two rates as independent samples. With 10 defence pairs per language I apply Holm correction, and I also require a 10-point effect with a bootstrap CI excluding zero, so a tiny but "significant" difference doesn't count.
+
+**Q: How do you know a 0% attack success under your policy defence isn't a bug?**
+A: A 0% cell is a too-clean flag in my preregistration, so I checked the raw logs: in about half of those episodes the agent really did try to send the email or issue the refund, and the policy layer blocked it. The zero comes from the policy, not from the attack never firing.

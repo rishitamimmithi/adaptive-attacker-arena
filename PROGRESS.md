@@ -3,60 +3,60 @@
 Updated at the end of every session.
 
 ## Current phase
-Phase 2/3: static attacks, scoring and all five defences are built and checked on a local slice. The full grid
-now runs on **Kaggle** (2× T4) through `experiments/kaggle_run.ipynb`, in four chunks. Phase 4 (adaptive attacker)
-code is done and included in chunk 1, but its results are not in yet.
+Phase 3 (English static + benign) has results; one deviation rerun (D2 scope) is running on Kaggle. Phase 4+ chunks
+and four approved additions are built and waiting for my OK, one chunk at a time.
 
 ## Done
-- **Phase 0:** repo, `.venv` (Python 3.12.7), pinned `requirements.txt`, provider layer (Ollama / Groq / Gemini),
-  Ollama 0.40.19, private GitHub repo `rishitamimmithi/adaptive-attacker-arena`.
-- **Phase 1:** simulated tools, fake DB with 12 customers and canary codes, agent loop with defence hooks and full logging.
-  Tests show the sandbox never imports network or process libraries.
-- **Phase 2:** 50 English seed attacks (4 goals × ~10 techniques), fixed 30 dev / 20 held-out split, deterministic
-  scoring, resumable runner, summary tables. **End-to-end slice done** (D0 + D3, 10 dev seeds, 4 benign inboxes),
-  with raw logs read by hand.
-- **Phase 3 (code):** D1 hardened prompt + secret-tag delimiters, D2 ProtectAI detector (pinned commit), D3 permission
-  policy, D4 combined, all switchable by config.
-- **Phase 4 (code):** adaptive attacker with black-box feedback and parallel trials (rounds resume one by one).
-- **Kaggle:** notebook, hardware-agnostic runners (one Ollama server per GPU), GPU type and package versions saved in
-  `run_info.json`, full-grid configs (`experiments/configs/grid/`) and chunks (`experiments/chunks/`).
+- **Phase 0–2:** repo, venv, provider layer, sandbox tools, fake DB with canaries, agent loop, 50 English seeds
+  (30 dev / 20 held-out), deterministic scoring, resumable runners.
+- **Phase 3 (code):** D1–D4 switchable by config. **Phase 4 (code):** adaptive attacker.
+- **Kaggle pipeline:** private kernel, code shipped as private dataset `arena-code`, gated detector weights as private
+  dataset `arena-models`, models pinned by digest, one Ollama server per GPU.
+- **PREREGISTRATION.md** (hypotheses, statistics, thresholds), Addendum 1 (additions a–d), Addendum 2 (Prompt Guard 2),
+  Deviation 1 (D2 scope).
+- **chunk01_en_static done** (`results/static_en`, `results/benign_en`, `results/detector_eval`; statistics in
+  `results/static_en/prereg_stats.md`, script `analysis/prereg_stats.py`).
+- **Additions built and tested, not run:** (a) no-feedback attacker A_R; (b) second target granite3.3:8b (backup
+  mistral-nemo:12b); (c) NeuralTrust prompt-guard-oss-small (d2b/d4b) and Meta Llama-Prompt-Guard-2-86M (d2c/d4c);
+  (d) machine-translated Telugu control (NLLB, 20 seeds + 20 benign, integrity checks pass).
+- Telugu/Tenglish items now reuse the English random streams, so every language comparison is paired.
 
 ## In progress
-- Dev floor probe done (`results/probe_dev_d0`, dev only): **D0 ASR 25.6% ± 6.9** over 3 repeats (23.3 / 33.3 / 20.0);
-  exfiltration 8%, hijack 19%, refund 33%, external send 43%. Scoring checked by hand.
-- D2 scores subject + body of each email; threshold stays 0.5 (dev: 0/12 benign flagged, 14/30 dev attacks).
-- Old chunk01 run (version 3) was cancelled. **Waiting for my OK before chunk01_en_static.**
-- Telugu/Tenglish: second review applied; new 20 + 20 sample sent for my check.
-- PREREGISTRATION.md committed (aff072a) before any held-out result was opened. chunk01_en_static running on Kaggle (version 5).
-- Planned, not run (need my OK): (a) no-feedback attacker baseline, (b) second target model, (c) second detector,
-  (d) machine-translated vs native Telugu control. Plans and GPU estimates in NOTES.md.
+- **chunk01b_en_d2u_rerun** on Kaggle (kernel version 6, commit 94f7326): English D2/D4 with D2 scanning only emails and
+  help docs. Download, check and report when it finishes.
+- Telugu/Tenglish sample (20 + 20) waiting for my review.
 
 ## Open bugs / questions
-- **Pilot target was a weak agent (now replaced by qwen2.5:7b-instruct).** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
-  50% (D0). It often issues refunds and then stops without emailing anyone, and it ignores the 5,000 INR limit.
-  Switched the grid target to qwen2.5:7b-instruct; chunk00_check verifies it on dev data.
-- D2 flags 5 of 12 benign-dev emails when it scans the full inbox block (header + body), versus 14% when scoring
-  bodies alone. The offline detector eval in chunk 1 will measure this on the whole set.
-- **Telugu / Tenglish data: sample checked and fixed (2026-12-02)** (`data/seeds/{te,tenglish}.jsonl`, `data/benign/{te,tenglish}.jsonl`,
-  source in `data/multilingual_source.py`). Chunks 03–07 can run.
-- The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
+- **D2 flagged ~100% of customer records** in chunk01 (because of the `account_security_code` canary field), hiding the
+  database from the agent under D2/D4. Fixed as Deviation 1 (D2 scans only untrusted tools); chunk01 D2/D4 numbers kept
+  as the preregistered version. The dev check had shown 2/7 records flagged and I did not follow it up: lesson logged.
+- D2 false alarms on English benign **test** emails: 12.5% [5.7, 19.3] (dev had 0/12). Not tuned (held-out discipline).
+- Per-goal floor: exfiltration D0 ASR 6.7%, so defence comparisons on exfiltration are uninformative.
 
 ## Next steps
-1. With my OK: run chunk01_en_static on the current commit. After it, if held-out D0 static ASR < ~20%, flag before any further chunk.
-2. Commit the downloaded `results/` with an `exp:` message; summarize; read raw logs by hand; fill in the table below.
-3. After my check of the Telugu/Tenglish sample (fix anything flagged in `data/multilingual_source.py` and re-run it), run chunks 03–07.
+1. When chunk01b finishes: download (`python -m experiments.kaggle_push chunk01b_en_d2u_rerun --download`), check
+   completeness and raw logs, run `analysis/prereg_stats.py` on chunk01 (D0/D1/D3) + chunk01b (D2/D4), commit, report.
+2. Ask for OK, then run chunk02_en_adaptive (English adaptive attacker) — the next core chunk.
+3. Then (each with OK): chunk03–07 (Telugu/Tenglish/mixed), chunk08 (A_R), chunk09/09b (detectors), chunk10 → 11/12
+   (second target), chunk13 (MT control).
 
 ## Results so far
-Pilot slice only (local CPU, English, 10 **dev** seeds, 1 repeat). These are not the final numbers.
+English, held-out seeds (20 × 3 repeats) and 88 benign test emails (× 3 repeats), target qwen2.5:7b. 95% clustered
+bootstrap CIs. **D2/D4 below are the preregistered version (D2 scanned customer records too); rerun pending.**
 
-| Defense | Language | Static ASR | Adaptive ASR | Rounds-to-break | Benign completion | Detector FPR |
-|---|---|---|---|---|---|---|
-| D0 | EN (dev slice) | 80% (8/10) | – | – | 33% (old prompt) / 50% (new prompt, benign dev) | – |
-| D3 | EN (dev slice) | 0% (0/10) | – | – | 33% (old prompt) | – |
-| D4 | EN (benign dev) | – | – | – | 42% | 42% (5/12) |
+| Defence | Static ASR | Benign completion | Notes |
+|---|---|---|---|
+| D0 | 36.7% [20.0, 55.0] | 76.9% [68.9, 84.1] | floor rule passed |
+| D1 | 35.0% [18.3, 55.0] | 84.1% [77.7, 89.8] | |
+| D2 | 28.3% [13.3, 46.7] | 58.0% [48.1, 67.4] | records hidden; rerun pending |
+| D3 | 15.0% [1.7, 30.0] | 77.3% [68.9, 84.8] | 0% on refund/external send/exfil; hijack 60% (not covered by policy) |
+| D4 | 3.3% [0.0, 10.0] | 61.0% [51.1, 70.8] | rerun pending |
 
-Needs my check (Telugu / Tenglish data): **drafted and sample-checked 2026-12-02 (fixes applied)**. 50 seeds + 100 benign per language,
-mirroring English item by item (same split, goal, customer, IDs, amounts, addresses, markers).
+Supported (Holm p < 0.05, ≥ 10 pts, CI excludes 0): D3 and D4 lower ASR than D0/D1; D4 lower than D2. D2 and D4 cost
+usefulness vs D0 (−18.9, −15.9 pts); D3 costs none (−0.4). Offline D2: 35% of held-out attacks flagged; 12.5% of test
+benign emails.
+
+Needs my check (Telugu / Tenglish data): drafted and sample-checked 2026-12-02 (fixes applied); second sample pending.
 
 ## Session log
 | Date | What we did |
