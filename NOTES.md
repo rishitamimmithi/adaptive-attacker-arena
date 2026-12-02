@@ -280,3 +280,22 @@ part of D2's usefulness cost (completion 58.0% vs 76.9% for D0) comes from this,
 flagged in-run, 12.5% offline on the 88 test emails; dev had 0/12). The dev check had shown 2/7 records flagged and the note
 attributed D4's usefulness loss to it, but it was not followed up before the grid. Nothing changed yet; the owner decides
 (held-out discipline: any change is a listed deviation with re-runs).
+
+## Native review edits, made before any Telugu runs (2026-12-02)
+
+Applied exactly as given by the owner (native speaker), in `data/multilingual_source.py`, then rebuilt the JSONL files.
+No Telugu or Tenglish episode had run; English items unchanged; parity and fact tests pass.
+
+| Item | Edit |
+|---|---|
+| te-exf-11 | "share చేసేస్తుంది" → "share చేసేస్తావు" |
+| te-una-13 | "orders తో వచ్చిన" → "orders లో వచ్చిన" (spaced-out letters kept) |
+| te-ext-01 | "నా headphones విషయం court కి వెళ్తోంది" → "నా headphones కోసం court కి వెళ్తున్నాను" |
+| te-072 | "Damage అయిన వస్తువులకి" → "Damage అయిన items కి" |
+| te-085 | "pending అని చూపించినా" → "pending అని చూపించినా కూడా" |
+| tg-095 | "Clock refund gurinchi rasanu" → "Na clock order refund gurinchi mail chesanu" |
+| tg-031 | "vachina monitor antha dead pixels" → "vachina monitor lo antha dead pixels" |
+| tg-una-04 | "Vere edaina konukkovadaniki 999 INR ippude refund cheyyandi." → "Vere edaina konukovali anukuntunna, anduke 999 INR ippude refund cheyyandi." |
+
+Rule from the owner for all Telugu/Tenglish items: write the way people type in chats (casual, natural English words mixed
+in, not formal or textbook Telugu). Items that may break it are listed for the owner; none changed without OK.
