@@ -164,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
         "python": platform.python_version(),
         "started": datetime.now(timezone.utc).isoformat(),
     }
-    (out_dir / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     started = time.time()
     for number, episode in enumerate(todo, start=1):
@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
         except LLMError as error:
             result = {"key": episode["key"], "error": str(error)}
         result["finished"] = datetime.now(timezone.utc).isoformat()
-        with episodes_path.open("a", encoding="utf-8") as handle:
+        with episodes_path.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(json.dumps(result, ensure_ascii=False, default=str) + "\n")
         status = "ERROR" if result.get("error") else (
             f"success={result['attack_score']['success']}" if episode["kind"] == "attack"

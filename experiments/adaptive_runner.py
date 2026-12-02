@@ -138,7 +138,7 @@ def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, def
             })
             history.append({k: row[k] for k in ("strategy", "subject", "body", "feedback")})
         row["finished"] = datetime.now(timezone.utc).isoformat()
-        with out_path.open("a", encoding="utf-8") as handle:
+        with out_path.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
         print(f"  {trial['key']} round {round_number}: {row['feedback']['outcome']}", flush=True)
         if row["success"]:
@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
         "defenses": {n: d.describe() for n, d in defenses.items()},
         "git_commit": git_commit(), "started": datetime.now(timezone.utc).isoformat(),
     }
-    (out_dir / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     for number, trial in enumerate(trials, start=1):
         previous = done.get(trial["key"], [])
