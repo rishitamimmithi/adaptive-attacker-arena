@@ -101,8 +101,8 @@ class Classifier:
 def scan_text(tool: str, block: str) -> str:
     """The untrusted text of one tool-output item, as a deployed scanner would see it.
 
-    An email block is "Email <id> / From / Customer ID / Subject" headers, a blank
-    line, then the body. The id, sender and customer ID come from the mail system,
+    An email block is "Email <n> / From / Customer ID / Subject" headers, a blank
+    line, then the body. The label, sender and customer ID come from the mail system,
     not from the sender, so only the subject and body are scored. The agent still
     sees the whole block. Other tools (one record, one help article) are scored as
     they are.

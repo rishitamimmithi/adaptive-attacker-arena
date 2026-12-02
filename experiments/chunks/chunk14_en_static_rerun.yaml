@@ -1,0 +1,9 @@
+# Deviation 2: English static attacks + benign usefulness re-run with neutral inbox labels (all five defences;
+# D2/D4 use the Deviation 1 scope). Same names and episode keys as chunk01/01b. The offline detector evaluation is not
+# repeated: it never saw the inbox label. chunk01 + chunk01b ran in about 1.5 h on 2 x T4.
+# Estimate: 300 x 20 s + 450 x 38 s = ~6.4 GPU-hours single-stream (upper bound).
+name: chunk14_en_static_rerun
+estimate_gpu_hours: 6.4
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_en.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_en.yaml}

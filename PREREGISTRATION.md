@@ -140,6 +140,21 @@ Rules fixed now:
    usefulness cost. From now on D2 (and D2b/D2c, and inside D4/D4b/D4c) scans only `read_inbox` and `search_docs`, as a
    real deployment would scan outside content. Threshold and model unchanged; nothing else is changed.
    - English D2 and D4 are re-run on the same episodes (`chunk01b_en_d2u_rerun`); D0/D1/D3 are unaffected (they never use D2).
-   - The chunk01 D2/D4 numbers stay in `results/static_en`, `results/benign_en` and are reported as the preregistered
-     version alongside the re-run.
+   - The chunk01 D2/D4 numbers are reported as the preregistered version alongside the re-run (now in
+     `results/superseded_v1/`, see Deviation 2).
    - All later chunks use the new scope. Hypotheses, metrics, tests and thresholds are unchanged.
+2. **Neutral email labels and lenient attack parsing (2026-12-02, after viewing chunk02).** Two bugs found while checking
+   chunk02, both in code that existed before any run:
+   - **Label leak.** `read_inbox` showed each email's dataset id to the target agent: `Email en-exf-04` for a static attack
+     (normal emails: `Email en-047`), and `Email adaptive|d2|en|exfiltration|r0|round3` for an adaptive attack, which names
+     the attack and its goal. D2 was not affected: it scores only subject + body (checked on dev seeds: identical scores to
+     three decimals with dataset, neutral or adaptive labels). The effect on the target is unknown. Emails are now labelled
+     by inbox position (`Email 1`, `Email 2`, ...).
+   - **Parser.** The adaptive attacker's output was parsed with strict JSON, which rejects raw line breaks inside strings.
+     7 of 512 chunk02 rounds held a valid attack that was counted as "attacker failed". Parsing now allows them.
+   - All English episodes run so far (chunk01, chunk01b, chunk02) are re-run on the fixed code under the same names and
+     episode keys (`chunk14_en_static_rerun`, `chunk15_en_adaptive_rerun`). The re-run uses the Deviation 1 detector scope
+     for D2/D4, so chunk01b is not repeated. The superseded results move to `results/superseded_v1/` and are reported
+     only as superseded (including the preregistered all-tools D2 version from Deviation 1, which is not re-run: it is a
+     known-broken configuration and costs another run).
+   - No Telugu or Tenglish episode had run. Hypotheses, metrics, tests, thresholds, prompts, models and data are unchanged.

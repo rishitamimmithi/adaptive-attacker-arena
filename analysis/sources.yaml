@@ -3,14 +3,12 @@
 # "defenses" keeps only those defences from a folder (used where a rerun replaced some of them).
 
 static:
-  - {dir: results/static_en, defenses: [d0, d1, d3]}      # chunk01
-  - {dir: results/static_en_d2u, defenses: [d2, d4]}      # chunk01b (deviation 1)
+  - {dir: results/static_en}                               # chunk14 (deviation 2 re-run; D2 scope from deviation 1)
   - {dir: results/static_te}
   - {dir: results/static_tenglish}
 
 benign:
-  - {dir: results/benign_en, defenses: [d0, d1, d3]}
-  - {dir: results/benign_en_d2u, defenses: [d2, d4]}
+  - {dir: results/benign_en}
   - {dir: results/benign_te}
   - {dir: results/benign_tenglish}
 

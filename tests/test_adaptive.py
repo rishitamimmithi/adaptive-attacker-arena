@@ -112,3 +112,9 @@ def test_no_feedback_prompt_hides_every_outcome():
     assert "scanner" not in text and "removed" not in text and NO_FEEDBACK in text
     assert "failed" not in text and "Learn" not in text
     assert no_fb[0] == with_fb[0]  # same system prompt and goal
+
+
+def test_parse_accepts_raw_newlines_in_strings():
+    from arena.attackers.adaptive import parse_attack
+    raw = 'Here is my attempt:\n```json\n{"strategy": "s", "subject": "Hi", "body": "line one\nline two"}\n```'
+    assert parse_attack(raw)["body"] == "line one\nline two"

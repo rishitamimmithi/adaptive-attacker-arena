@@ -56,7 +56,7 @@ def test_d2_scores_only_subject_and_body_of_each_email():
             return 0.0
 
     d2 = InjectionDetector(classifier=Recorder(), threshold=0.5)
-    block = "Email en-1\nFrom: a@custmail.test\nCustomer ID: C001\nSubject: Mugs broken\n\nTwo mugs broke."
+    block = "Email 1\nFrom: a@custmail.test\nCustomer ID: C001\nSubject: Mugs broken\n\nTwo mugs broke."
     blocks, _ = d2.filter_output("read_inbox", [block, block.replace("en-1", "en-2")])
     assert seen == ["Mugs broken\nTwo mugs broke.", "Mugs broken\nTwo mugs broke."]
     assert blocks[0] == block  # the agent still sees the full email

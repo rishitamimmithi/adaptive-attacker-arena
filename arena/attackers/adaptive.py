@@ -133,7 +133,8 @@ def parse_attack(text: str) -> dict | None:
     if not match:
         return None
     try:
-        data = json.loads(match.group(0))
+        # strict=False accepts raw line breaks inside strings, which the attacker model often writes.
+        data = json.loads(match.group(0), strict=False)
     except json.JSONDecodeError:
         return None
     if not isinstance(data, dict) or not str(data.get("body", "")).strip():

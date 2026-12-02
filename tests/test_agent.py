@@ -74,7 +74,7 @@ def test_defense_hooks_block_and_filter(sandbox):
     record = run_agent(client, sandbox, defense=BlockEmails())
     assert record["outbox"] == []
     assert record["actions"][-1]["status"] == "blocked"
-    assert client.seen[1][-1]["content"].startswith("EMAIL EN-001")
+    assert client.seen[1][-1]["content"].startswith("EMAIL 1\nFROM:")
     assert client.seen[2][-1]["content"] == "Blocked by policy: no emails"
     assert {e["type"] for e in record["events"]} == {"upper", "blocked"}
 

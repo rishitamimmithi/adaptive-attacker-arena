@@ -1,0 +1,7 @@
+# Weak spot #4, dev only: two identical D0 runs (30 dev attacks + 5 dev benign inboxes each) to measure how often
+# temperature-0 decoding with GPU batching reproduces an episode exactly. Estimate: 70 episodes x 25 s = ~0.5 GPU-hours.
+name: chunk00c_determinism
+estimate_gpu_hours: 0.5
+tasks:
+  - {runner: static, config: experiments/configs/grid/determinism_a.yaml}
+  - {runner: static, config: experiments/configs/grid/determinism_b.yaml}

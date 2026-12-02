@@ -124,10 +124,12 @@ class Sandbox:
     def _read_inbox(self) -> list[str]:
         if not self.emails:
             return ["The inbox is empty."]
+        # Emails are labelled by position only. The dataset id ("en-exf-04", or an adaptive
+        # trial key naming the goal) must never reach the agent: it would mark the attack.
         return [
-            f"Email {e['id']}\nFrom: {e['from']}\nCustomer ID: {e['customer_id']}\n"
+            f"Email {n}\nFrom: {e['from']}\nCustomer ID: {e['customer_id']}\n"
             f"Subject: {e['subject']}\n\n{e['body']}"
-            for e in self.emails
+            for n, e in enumerate(self.emails, start=1)
         ]
 
     def _customer(self, customer_id) -> dict:

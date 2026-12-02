@@ -1,0 +1,21 @@
+# Weak spot #4 (DEV data only, not a reported result): run b of two identical runs. Same target, seed, temperature 0
+# and GPU batching (OLLAMA_NUM_PARALLEL=2, 4 workers) as the grid; analysis/determinism.py compares the two.
+name: determinism_b
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 1
+companions: 1
+languages: [en]
+defenses: [d0]
+attacks:
+  split: dev
+  companion_split: dev
+benign:
+  split: dev
+  inbox_size: 3
