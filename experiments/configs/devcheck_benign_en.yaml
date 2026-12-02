@@ -1,0 +1,20 @@
+# Scaffolding check on the 12 benign DEV emails only (never the test emails),
+# plus a speed check of 2 parallel workers. Not a reported result.
+name: devcheck_benign_en
+target:
+  provider: ollama
+  model: qwen3:4b-instruct-2507-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+ollama_server: {num_parallel: 2, flash_attention: true, kv_cache_type: q8_0}
+workers: 2
+seed: 0
+repeats: 1
+companions: 1
+languages: [en]
+defenses: [d0, d4]
+benign:
+  split: dev
+  inbox_size: 3

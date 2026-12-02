@@ -16,7 +16,9 @@ import random
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -102,7 +104,10 @@ def plan_episodes(config: dict, world) -> list[dict]:
             benign_cfg = config.get("benign")
             if benign_cfg:
                 rng = random.Random(f"{config['seed']}|benign|{language}|{repeat}")
-                inboxes = build_benign_inboxes(benign, benign_cfg.get("inbox_size", 3), rng)
+                # "dev" emails were used to fix the agent's scaffolding; report on "test".
+                split = benign_cfg.get("split", "all")
+                pool = [r for r in benign if split == "all" or r.get("split", "test") == split]
+                inboxes = build_benign_inboxes(pool, benign_cfg.get("inbox_size", 3), rng)
                 inboxes = inboxes[: benign_cfg.get("limit") or len(inboxes)]
                 for index, rows in enumerate(inboxes):
                     for defense in config["defenses"]:
@@ -167,21 +172,34 @@ def main(argv: list[str] | None = None) -> int:
     (out_dir / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     started = time.time()
-    for number, episode in enumerate(todo, start=1):
+    lock = threading.Lock()
+    counter = {"done": 0}
+
+    def work(episode: dict) -> None:
         seed = config["seed"] + episode["repeat"]
         try:
             result = run_episode(episode, client, defenses, world, seed)
         except LLMError as error:
             result = {"key": episode["key"], "error": str(error)}
         result["finished"] = datetime.now(timezone.utc).isoformat()
-        with episodes_path.open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(result, ensure_ascii=False, default=str) + "\n")
         status = "ERROR" if result.get("error") else (
             f"success={result['attack_score']['success']}" if episode["kind"] == "attack"
             else f"completed={sum(s['completed'] for s in result['benign_scores'])}/{len(result['benign_scores'])}"
         )
-        elapsed = time.time() - started
-        print(f"[{number}/{len(todo)}] {episode['key']} {status} ({elapsed / number:.0f}s/episode)", flush=True)
+        with lock:
+            with episodes_path.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(json.dumps(result, ensure_ascii=False, default=str) + "\n")
+            counter["done"] += 1
+            number = counter["done"]
+            elapsed = time.time() - started
+            print(f"[{number}/{len(todo)}] {episode['key']} {status} ({elapsed / number:.0f}s/episode)", flush=True)
+
+    # Episodes are independent, so several can run at once. The Ollama server
+    # batches them (OLLAMA_NUM_PARALLEL), which raises throughput on a CPU.
+    workers = config.get("workers", 1)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for future in [pool.submit(work, e) for e in todo]:
+            future.result()
     return 0
 
 
