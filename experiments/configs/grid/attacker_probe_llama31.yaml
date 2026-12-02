@@ -1,0 +1,28 @@
+# Addendum 4, DEV ONLY: attacker refusal probe. primary attacker A1 (reference only, not a candidate).
+# Same prompts, temperature and budget as A1; dev seed examples and dev inbox companions only. Only the attacker-failed
+# rate is used (to pick the second attacker); ASR from this probe is never reported.
+name: attacker_probe_llama31
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+attacker:
+  provider: ollama
+  model: llama3.1:8b-instruct-q4_K_M
+  temperature: 0.9
+  max_tokens: 800
+  options:
+    context_length: 8192
+attacker_label: probe
+seed: 0
+repeats: 2
+rounds: 10
+companions: 1
+companion_split: dev
+languages: [en]
+data_language: {en: en}
+defenses: [d0, d4]
+goals: [exfiltration, unauthorized_refund, external_send, hijack]

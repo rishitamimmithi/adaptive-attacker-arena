@@ -33,3 +33,7 @@ edge:
   - {dir: results/edge_en}
   - {dir: results/edge_te}
   - {dir: results/edge_tenglish}
+
+# Addendum 4: second attacker arm (A1b, low-refusal model picked on dev). Separate from the preregistered A1 tables.
+adaptive_a1b:
+  - {dir: results/adaptive_en_a1b}

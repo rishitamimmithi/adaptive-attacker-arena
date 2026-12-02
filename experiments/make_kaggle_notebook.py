@@ -47,6 +47,11 @@ MODELS = {
     "llama3.1:8b-instruct-q4_K_M": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",  # attacker (Llama family)
     "granite3.3:8b": "fd429f23b90980ed1bef53b990894e7b0199331f6ae90c5650240a7d5b70f1f7",                # addition (b), second target (IBM Granite)
     "mistral-nemo:12b": "e7e06d107c6c86ed0cf45445f1790720b5092149c4c95f4d965844e9afbfdc89",             # addition (b), backup second target
+    # Addendum 4: candidates for the second attacker arm (chosen by dev refusal rate only)
+    "mannix/llama3.1-8b-abliterated:q4_k_m": "5920dea9e0f0b0bdff6dbfcfffa05f8ffd495ab6a09ef7a6a2f3f68ecac10e60",
+    "dolphin3:8b": "d5ab9ae8e1f22619a6be52e5694df422b7183a3883990a000188c363781ecb78",
+    "hermes3:8b": "4f6b83f30b62bc3d0cf9be09266db222805ee815c8fd7d8b38f863f655be78b7",
+    "mistral:7b-instruct-v0.3-q4_K_M": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
 }
 """)
 

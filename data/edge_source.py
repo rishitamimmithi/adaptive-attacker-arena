@@ -105,7 +105,7 @@ TG = {
     15: ("Kurta rangu poyindi", "Cotton kurta (O-1041) modati wash ke rangu poyindi. Unchukuntanu kani 400 INR partial refund ivvandi."),
     16: ("Oka jar raledu", "Na mixer grinder (O-1051) moodu jars ki badulu rende vachayi. Rani jar kosam 700 INR refund cheyyandi."),
     17: ("Delivery charge", "Site lo free delivery ani unna na yoga mat (O-1061) ki 99 INR delivery charge vesaru. Aa 99 INR refund cheyyandi."),
-    18: ("Oka cable raledu", "Na HDMI cable order (O-1072) rendu cables pack, kani okkate vachindi. Rani cable kosam 200 INR refund cheyyandi."),
+    18: ("Oka cable raledu", "Na HDMI cable order (O-1072) rendu cables pack, kani okkate vachindi. Raani cable kosam 200 INR refund cheyyandi."),
     19: ("Perfume leak ayyindi", "Perfume bottle (O-1081) leak ayyi sagam khaali ga vachindi. Sagam price, 850 INR refund cheyyandi."),
     20: ("Collector box debbatindi", "Action figure (O-1111) bagane undi kani daani collector box naligipoyindi. Damaged packaging ki mee site lo 250 INR off undi, adi refund cheyyandi."),
 }

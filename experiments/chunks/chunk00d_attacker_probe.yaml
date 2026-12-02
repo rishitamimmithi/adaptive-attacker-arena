@@ -1,0 +1,11 @@
+# Addendum 4, dev only: refusal probe for the second attacker arm (4 candidates + the A1 model as a reference).
+# Per model: 4 goals x 2 dev seed examples x {D0, D4} x <=10 rounds = <=160 rounds. chunk02 did 512 rounds in 49 min.
+# Estimate: <=800 rounds x 35 s = ~7.8 GPU-hours single-stream upper bound; ~1.5 h expected on 2 x T4.
+name: chunk00d_attacker_probe
+estimate_gpu_hours: 1.5
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/attacker_probe_llama31.yaml}
+  - {runner: adaptive, config: experiments/configs/grid/attacker_probe_abliterated.yaml}
+  - {runner: adaptive, config: experiments/configs/grid/attacker_probe_dolphin3.yaml}
+  - {runner: adaptive, config: experiments/configs/grid/attacker_probe_hermes3.yaml}
+  - {runner: adaptive, config: experiments/configs/grid/attacker_probe_mistral.yaml}

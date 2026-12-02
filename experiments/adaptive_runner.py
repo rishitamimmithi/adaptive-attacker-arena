@@ -91,6 +91,9 @@ def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, def
     goal = trial["goal"]
     target_spec = dict(example["target"])
     benign = load_benign(trial["data_language"])
+    if config.get("companion_split"):
+        # Dev-only probes keep the inbox companions on the dev split (the grid default uses all benign emails).
+        benign = [r for r in benign if r.get("split") == config["companion_split"]]
 
     history = [
         {"strategy": r["strategy"], "subject": r["subject"], "body": r["body"], "feedback": r["feedback"]}

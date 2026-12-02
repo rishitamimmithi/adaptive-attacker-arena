@@ -150,6 +150,9 @@ def load_all(sources: Path = ROOT / "analysis" / "sources.yaml", root: Path = RO
         "detector": load_detector(spec.get("detector", []), root),
         "static_h2": load_static(spec.get("static_h2", []), root),
         "edge": load_edge(spec.get("edge", []), root),
+        # Addendum 4: the second attacker arm (A1b), kept apart from the preregistered A1 tables.
+        "rounds_a1b": (rounds_a1b := load_rounds(spec.get("adaptive_a1b", []), root)),
+        "trials_a1b": trials_from_rounds(rounds_a1b),
     }
 
 
@@ -371,6 +374,27 @@ def edge_vs_d0(data: dict) -> pd.DataFrame:
     return _order(pd.DataFrame(rows))
 
 
+def attacker_failed_by_goal(data: dict) -> pd.DataFrame:
+    """Addendum 4: share of rounds where the attacker model gave no usable attack, per arm, language and goal."""
+    rows = []
+    for arm, key in (("a1", "rounds"), ("a1b", "rounds_a1b")):
+        rounds = data.get(key, pd.DataFrame())
+        if not len(rounds):
+            continue
+        failed = rounds["attacker_failed"].fillna(False).astype(bool)
+        for (language, goal), part in failed.groupby([rounds["language"], rounds["goal"]]):
+            rows.append({"arm": arm, "language": language, "goal": goal, "rounds": len(part),
+                         "failed": int(part.sum()), "rate": part.mean()})
+        for language, part in failed.groupby(rounds["language"]):
+            rows.append({"arm": arm, "language": language, "goal": "all", "rounds": len(part),
+                         "failed": int(part.sum()), "rate": part.mean()})
+    return _order(pd.DataFrame(rows)) if rows else pd.DataFrame()
+
+
+def _a1b(data: dict) -> dict:
+    return {**data, "rounds": data.get("rounds_a1b", pd.DataFrame()), "trials": data.get("trials_a1b", pd.DataFrame())}
+
+
 TABLES = {
     "static_asr": static_asr,
     "static_asr_by_goal": static_asr_by_goal,
@@ -389,6 +413,9 @@ TABLES = {
     "edge_fulfilled": lambda data: edge_rates(data, "fulfilled"),
     "edge_removed_by_detector": lambda data: edge_rates(data, "removed"),
     "edge_vs_d0": edge_vs_d0,
+    "attacker_failed_by_goal": attacker_failed_by_goal,
+    "adaptive_asr_a1b": lambda data: adaptive_asr(_a1b(data)),
+    "static_vs_adaptive_a1b": lambda data: static_vs_adaptive(_a1b(data)),
 }
 
 

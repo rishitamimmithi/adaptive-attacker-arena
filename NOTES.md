@@ -391,3 +391,14 @@ counted those ids as text differences (0/35 identical); fixed to ignore them. Re
 goal x technique allocation as batch 1 (rule fixed before writing), new scenarios/targets/markers, mirrored in Telugu
 and Tenglish (needs my check). Edge set: 20 items per language, 10 outside-address requests + 10 partial refunds, each
 checked by a test to be blocked by D3 while the normal reply is allowed. Chunks 16-18, pending OK.
+
+**2026-12-02: second adaptive attacker arm (A1b, Addendum 4), owner's decision after chunk02's 30% refusal rate.**
+Choice: keep llama3.1:8b as the preregistered A1 and add A1b, picked only by its attacker-failed rate on dev seeds with dev
+companions (rule: >= 10 points below A1 on the same probe, lowest wins, ties within 5 points by a fixed order). Candidates:
+an abliterated Llama 3.1 8B (same base as A1, so the cleanest contrast), Dolphin 3, Hermes 3, Mistral 7B v0.3. Qwen-family
+attackers excluded (same family as the target). Alternatives: replacing A1 (would break the preregistration), prompting
+A1 harder (tuning the attacker after seeing results), or no change (leaves exfiltration/hijack uninterpretable). Probe
+runs D0 + D4 so later rounds with failure feedback are covered, which is where refusals showed up. English only.
+
+**2026-12-02: owner correction to tg-edge-18:** "Rani cable" -> "Raani cable" (Rani reads as a name). tg-edge-16 still has
+"Rani jar"; asked the owner.

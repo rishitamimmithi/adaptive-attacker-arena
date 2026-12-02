@@ -26,6 +26,7 @@ and four approved additions are built and waiting for my OK, one chunk at a time
   chunk01 D0 on the same inbox).
 - chunk02 done and checked, then superseded by Deviation 2 (label leak + parser bug); results in `results/superseded_v1/`.
 - Determinism (dev): outcomes identical 35/35, reply wording identical 1/35.
+- Second attacker arm A1b (Addendum 4): candidates pinned, dev probe chunk written, not run.
 - Held-out batch 2 (20 seeds x 3 languages) and edge-case set (20 x 3) written with Addendum 3; **TE/TG need my check**.
 - Telugu/Tenglish: native edits applied (8 item fixes + chat-style rule on 27 Telugu items); a new 20 + 20 sample sent for review.
 
@@ -41,7 +42,9 @@ and four approved additions are built and waiting for my OK, one chunk at a time
    lenient parser). Check each (errors, completeness, labels `Email 1/2/3` in the transcripts, attacker-failed rate),
    then `python -m analysis.make_all` and report H1/H2/H5 again.
 2. My check of the batch-2 and edge-case Telugu/Tenglish items, then (with OK) chunk03 onwards and chunks 16-18.
-3. Adaptive attacker refuses 30% of rounds (exfiltration 59%, hijack 42%): report it as a limitation with the rerun.
+3. Second attacker arm (Addendum 4): after chunk15, push the dev probe `chunk00d_attacker_probe` (dev only, no OK
+   needed), run `python -m analysis.attacker_probe`, write `chunk19_en_adaptive_a1b` with the chosen model, then ask for
+   OK. A1 stays primary; attacker-failed rate per goal is reported for both arms.
 
 ## Phase 6/7 pieces done ahead of the runs
 - `analysis/` pipeline: `python -m analysis.make_all` builds every table (`results/tables/`) and chart (`results/figures/`)
