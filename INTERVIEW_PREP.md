@@ -36,3 +36,12 @@ A: Every defence faces exactly the same attack in exactly the same inbox, so the
 
 **Q: How do you know a 0% attack success under your policy defence isn't a bug?**
 A: A 0% cell is a too-clean flag in my preregistration, so I checked the raw logs: in about half of those episodes the agent really did try to send the email or issue the refund, and the policy layer blocked it. The zero comes from the policy, not from the attack never firing.
+
+**Q: Your policy defence had 0% attack success on three goals. How confident are you in that zero?**
+A: Less than "0%" suggests. Each goal had 15 episodes, but they came from only 5 seeds, and at temperature 0 the three repeats of a seed are strongly correlated. The exact one-sided 95% upper bound is 18% if you count episodes, but 45% if you count seeds, which is the honest unit. So the zero shows the policy blocked every attempt we threw at it, and the raw logs show those attempts were real, but it's not proof the true rate is near zero. More seeds or the adaptive attacker give the stronger test.
+
+**Q: Why compare the adaptive attacker against a "best-of-N" static baseline?**
+A: The adaptive attacker gets up to 10 attempts per goal, the static attacker one per episode, so a higher adaptive success rate could just mean more tries. Asking whether any of the 5 static seeds for a goal succeeds gives the static side several attempts on the same unit (goal × repeat). Under no defence that is already 83%, so "adaptive beats static" only means something if it beats that, and the no-feedback rewrite baseline then separates "more tries" from "learning from feedback".
+
+**Q: What does the detector's ROC curve tell you that its false-alarm and detection rates at one threshold don't?**
+A: At the default threshold it flagged 35% of held-out attacks and 12.5% of benign emails, which sounds like a threshold choice. The ROC (AUC 0.82) shows the problem is the classifier itself: at 5% false alarms it would catch only 10% of attacks. The attacks it misses (refund and forwarding requests phrased like normal customer emails) score near zero, so no threshold rescues them.

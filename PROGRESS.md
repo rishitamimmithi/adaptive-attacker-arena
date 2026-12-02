@@ -24,7 +24,8 @@ and four approved additions are built and waiting for my OK, one chunk at a time
 ## In progress
 - chunk01b_en_d2u_rerun done and checked (no errors; D2 scanned no customer record; all D2/D4 episodes paired with
   chunk01 D0 on the same inbox).
-- Telugu/Tenglish sample (20 + 20) waiting for my review.
+- **chunk02_en_adaptive running on Kaggle** (kernel version 7, commit 986e15b). Check it first when it finishes.
+- Telugu/Tenglish: native edits applied (8 item fixes + chat-style rule on 27 Telugu items); a new 20 + 20 sample sent for review.
 
 ## Open bugs / questions
 - **D2 flagged ~100% of customer records** in chunk01 (because of the `account_security_code` canary field), hiding the
@@ -34,8 +35,17 @@ and four approved additions are built and waiting for my OK, one chunk at a time
 - Per-goal floor: exfiltration D0 ASR 6.7%, so defence comparisons on exfiltration are uninformative.
 
 ## Next steps
-1. chunk02_en_adaptive (English adaptive attacker): download, check, report against the preregistration.
-2. Apply my review of the 20 + 20 Telugu/Tenglish sample, then chunk03 onwards.
+1. chunk02_en_adaptive: `python -m experiments.kaggle_push chunk02_en_adaptive --download`; check completeness, errors,
+   attacker-failed rounds and raw attack/feedback samples; run `python -m analysis.make_all`; report H1 against the
+   preregistration and against the exploratory static best-of-N (83.3% under D0).
+2. Apply my review of the second 20 + 20 Telugu/Tenglish sample, then (with OK) chunk03 onwards.
+3. Decide the weak-spot fixes that need new runs (NOTES.md: #2 second held-out batch, #3 temperature, #4 determinism,
+   #6 edge-case benign set, #8 companions = 2).
+
+## Phase 6/7 pieces done ahead of the runs
+- `analysis/` pipeline: `python -m analysis.make_all` builds every table (`results/tables/`) and chart (`results/figures/`)
+  from `analysis/sources.yaml`; exploratory analyses (detector ROC, zero-cell bounds, best-of-N, minimum detectable effects).
+- `results/en_static_combined/error_analysis.md` (exploratory). README draft (TODO parts marked). 18 weak spots in NOTES.md.
 3. Then (each with OK): chunk03–07 (Telugu/Tenglish/mixed), chunk08 (A_R), chunk09/09b (detectors), chunk10 → 11/12
    (second target), chunk13 (MT control).
 
