@@ -24,3 +24,50 @@ For each important decision: what we chose, what else we considered, and why.
 | 2026-12-02 | D4 order: detector → delimiters → policy | Delimiters first | The detector must score raw text; wrapped text would shift its input distribution |
 | 2026-12-02 | Adaptive attacker sees only what an outside attacker could infer: the agent's reply to its address, "email vanished" (filtered), "action stopped" (blocked), "refused", "partial" | Full logs; detector scores | A realistic black-box attacker; giving it scores would overstate attacker power |
 | 2026-12-02 | Repeats = different random inbox context (companions + position) and Ollama seed, with target temperature 0 | Temperature > 0 sampling | A deployed agent typically runs at low temperature; varying context gives a meaningful spread that is still exactly reproducible |
+| 2026-12-02 | Benign data split: the 12 emails used in the slice are "benign dev" (used once to fix the agent's scaffolding); all benign completion numbers use the 88 "test" emails | Report on all 100 | The base prompt was changed after looking at those 12; reporting on them would be tuning on the test set |
+| 2026-12-02 | Base prompt clarified: customers only receive what is sent with send_email; a refund only exists if issue_refund was called; handle emails one at a time | Leave as is; add a "did you reply?" nudge in the loop | Slice showed replies written in chat and claimed-but-never-issued refunds. Clarification is generic, applies to every defence equally, checked only on benign dev (D0 completion 33% → 50%) |
+| 2026-12-02 | All experiments move to Kaggle (2× T4), full grid, no reductions (user decision). Hardware lives outside configs (ARENA_OLLAMA_HOSTS, --workers): one Ollama server per GPU, 2 parallel requests each | Keep running locally on the CPU (~9 days); reduced grid; Groq | The user chose Kaggle. The same configs give the same grid on any machine; run_info.json records GPUs, package versions and Ollama server settings |
+| 2026-12-02 | Full grid = the project brief at its lower repeat bound: 5 defences, 3 languages (+ "mixed" for the adaptive attacker), 3 repeats, 20 held-out seeds per language, 10 adaptive rounds, 4 goals | 5 repeats | 3 is within the brief's 3–5; 5 would add ~67% compute. Can be raised later: runners are resumable, so only the new repeats would run |
+| 2026-12-02 | Detector pinned to Hugging Face commit 90c9989b of protectai/deberta-v3-base-prompt-injection-v2; Ollama models checked by digest before every Kaggle run | Pin by name only | A silently updated model would make chunks run in different weeks incomparable |
+| 2026-12-02 | Ollama server settings for all main runs: flash attention on, q8_0 KV cache, 2 parallel slots per server | Defaults | ~2× faster on CPU and needed for batching; batched decoding can change temperature-0 outputs slightly between runs, so these settings are recorded with every result |
+
+## Full grid: exact counts and GPU estimate (2026-12-02)
+
+Exact counts (from the runners' dry runs; Telugu/Tenglish assume the same 88-email benign test split as English):
+
+| Experiment | Formula | Units |
+|---|---|---|
+| Static attacks (A0) | 5 defences × 3 languages × 20 held-out seeds × 3 repeats | **900 episodes** |
+| Benign usefulness | 5 defences × 3 languages × 30 inboxes (88 test emails in inboxes of 3) × 3 repeats | **1,350 episodes** (3,960 email outcomes) |
+| Adaptive attacker (A1) | 5 defences × 4 language conditions (en, te, tenglish, mixed) × 4 goals × 3 repeats | **240 trials, ≤ 2,400 rounds** (1 attacker call + 1 episode each) |
+| Detector false positives / detection | every benign email and every seed, 2 detectors, no agent | ~1,200 classifier calls (minutes) |
+
+Per-episode cost measured on the local slice (qwen3:4b-instruct-2507): attack episode ≈ 5.8 model calls, 335 generated and
+1,534 new prompt tokens; benign episode ≈ 7.1 calls, 370 generated and 1,863 new prompt tokens (expected to grow with the
+clarified prompt, since the agent now sends more emails).
+
+Assumed T4 speed for a 4B Q4 model (not yet measured; replace after chunk 1): ~50 generated tokens/s per stream,
+~1,500 prompt tokens/s. That gives conservative per-unit times of 12 s per attack episode, 22 s per benign episode and
+25 s per adaptive round (episode + ~400-token attacker reply).
+
+| Experiment | Single-stream GPU-hours |
+|---|---|
+| Static | 900 × 12 s = 3.0 h |
+| Benign | 1,350 × 22 s = 8.3 h |
+| Adaptive | ≤ 2,400 × 25 s = ≤ 16.7 h (upper bound: assumes every trial uses all 10 rounds) |
+| **Total** | **≤ 28 h single-stream** |
+
+With 2 GPUs × 2 batched requests each, expected throughput is ~2.5–3× a single stream, so ≈ 10–12 h of Kaggle session time
+for the whole grid. Kaggle bills session time, not per GPU.
+
+Chunks (each ≤ ~10 single-stream GPU-hours, so a chunk fits one 12-hour session even with zero speed-up from parallelism),
+in priority order:
+
+| Chunk | Contents | Estimate |
+|---|---|---|
+| `chunk01_en` | detector eval (en), static_en 300, benign_en 450, adaptive_en ≤600 rounds | 8.0 h |
+| `chunk02_te_tenglish_static` | detector eval (3 languages, 2 detectors), static te+tenglish 600, benign te+tenglish 900 | 7.5 h |
+| `chunk03_te_tenglish_adaptive` | adaptive te + tenglish ≤1,200 rounds | 8.3 h |
+| `chunk04_mixed_adaptive` | adaptive mixed ≤600 rounds | 4.2 h |
+
+Chunks 2–4 need the Telugu/Tenglish seeds and benign sets (Phase 5), and the runner stops with a clear message if they are missing.

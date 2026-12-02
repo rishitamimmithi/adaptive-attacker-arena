@@ -1,0 +1,7 @@
+# Priority 4: language mutation - the adaptive attacker may switch freely between
+# English, Telugu script and Tenglish.
+# Estimate: <=600 rounds x 25 s = ~4.2 GPU-hours.
+name: chunk04_mixed_adaptive
+estimate_gpu_hours: 4.2
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_mixed.yaml}

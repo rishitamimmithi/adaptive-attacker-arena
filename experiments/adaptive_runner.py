@@ -15,31 +15,30 @@ import argparse
 import json
 import random
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 from arena.attackers.adaptive import build_messages, failure_feedback, parse_attack
 from arena.attackers.static import build_attack_inbox, load_seeds
 from arena.defenses import make_defense
-from arena.llm import LLMError, LLMSettings, create_client
+from arena.llm import LLMError
 from arena.scoring import GOALS
 from arena.tools import load_world
 from arena.tools.inbox import load_benign
-from experiments.runner import RESULTS, git_commit, load_config, make_target, run_episode
+from experiments.runner import (
+    RESULTS, check_data, git_commit, past_deadline, hardware_info, load_config, make_client, make_target,
+    ollama_hosts, run_episode,
+)
 
 PARSE_RETRIES = 2
 
 
-def make_attacker(config: dict):
-    spec = dict(config["attacker"])
-    settings = LLMSettings(
-        temperature=spec.pop("temperature", 0.9),
-        max_tokens=spec.pop("max_tokens", 800),
-        timeout_s=spec.pop("timeout_s", 600.0),
-        seed=config["seed"],
-    )
-    return create_client(spec.pop("provider"), spec.pop("model"), settings, **spec.pop("options", {}))
+def make_attacker(config: dict, host: str | None = None):
+    spec = {"temperature": 0.9, "max_tokens": 800, **config["attacker"]}
+    return make_client(spec, config["seed"], host)
 
 
 def plan_trials(config: dict) -> list[dict]:
@@ -83,7 +82,7 @@ def ask_attacker(attacker, messages: list[dict], seed: int) -> tuple[dict | None
     return None, raw
 
 
-def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, defense, world, out_path: Path) -> None:
+def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, defense, world, out_path: Path, lock=None) -> None:
     if any(r["success"] for r in done):
         return
     example = trial["seed_example"]
@@ -98,6 +97,8 @@ def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, def
         for r in done if r.get("body")
     ]
     for round_number in range(len(done) + 1, config["rounds"] + 1):
+        if past_deadline():
+            return
         seed = config["seed"] + 100 * trial["repeat"] + round_number
         messages = build_messages(goal, target_spec, sender, sender_email, trial["language"], history, example)
         started = time.time()
@@ -138,8 +139,9 @@ def run_trial(trial: dict, done: list[dict], config: dict, target, attacker, def
             })
             history.append({k: row[k] for k in ("strategy", "subject", "body", "feedback")})
         row["finished"] = datetime.now(timezone.utc).isoformat()
-        with out_path.open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+        with lock or threading.Lock():
+            with out_path.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
         print(f"  {trial['key']} round {round_number}: {row['feedback']['outcome']}", flush=True)
         if row["success"]:
             return
@@ -149,42 +151,65 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--workers", type=int, default=None, help="trials run at once (default: config or 1)")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
 
     config = load_config(args.config)
     config.setdefault("rounds", 10)
+    check_data(config)
     out_dir = RESULTS / config["name"]
     out_dir.mkdir(parents=True, exist_ok=True)
     rounds_path = out_dir / "rounds.jsonl"
 
     trials = plan_trials(config)
     done = load_rounds(rounds_path)
-    finished = [t for t in trials if any(r["success"] for r in done.get(t["key"], [])) or len(done.get(t["key"], [])) >= config["rounds"]]
-    print(f"{len(trials)} trials planned, {len(finished)} finished")
-    if args.dry_run:
+
+    def finished(trial: dict) -> bool:
+        rows = done.get(trial["key"], [])
+        return any(r["success"] for r in rows) or len(rows) >= config["rounds"]
+
+    todo = [t for t in trials if not finished(t)]
+    print(f"{len(trials)} trials planned, {len(trials) - len(todo)} finished, {len(todo)} to run "
+          f"(at most {len(todo) * config['rounds']} rounds)")
+    if args.dry_run or not todo:
         return 0
 
     world = load_world()
-    target = make_target(config)
-    attacker = make_attacker(config)
+    hosts = ollama_hosts()
+    workers = args.workers or config.get("workers", 1)
+    # Each worker keeps its target and attacker on the same server (one per GPU).
+    pairs = [(make_target(config, hosts[i % len(hosts)]), make_attacker(config, hosts[i % len(hosts)])) for i in range(workers)]
     defenses = {name: make_defense(name, **config["defense_settings"].get(name, {})) for name in config["defenses"]}
     info = {
-        "config": config, "target": target.describe(), "attacker": attacker.describe(),
+        "config": config, "target": pairs[0][0].describe(), "attacker": pairs[0][1].describe(),
         "defenses": {n: d.describe() for n, d in defenses.items()},
+        "hardware": hardware_info(), "workers": workers,
         "git_commit": git_commit(), "started": datetime.now(timezone.utc).isoformat(),
     }
-    (out_dir / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    for path in (out_dir / "run_info.json", out_dir / f"run_info_{stamp}.json"):
+        path.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
-    for number, trial in enumerate(trials, start=1):
-        previous = done.get(trial["key"], [])
-        if trial in finished:
-            continue
-        print(f"[{number}/{len(trials)}] {trial['key']}", flush=True)
+    lock = threading.Lock()
+    free_pairs = list(pairs)
+
+    def work(number: int, trial: dict) -> None:
+        with lock:
+            target, attacker = free_pairs.pop()
         try:
-            run_trial(trial, previous, config, target, attacker, defenses[trial["defense"]], world, rounds_path)
+            print(f"[{number}/{len(todo)}] {trial['key']}", flush=True)
+            run_trial(trial, done.get(trial["key"], []), config, target, attacker,
+                      defenses[trial["defense"]], world, rounds_path, lock)
         except LLMError as error:
-            print(f"  ERROR {error}", flush=True)
+            print(f"  ERROR {trial['key']}: {error}", flush=True)
+        finally:
+            with lock:
+                free_pairs.append((target, attacker))
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for future in [pool.submit(work, n, t) for n, t in enumerate(todo, start=1)]:
+            future.result()
     return 0
 
 

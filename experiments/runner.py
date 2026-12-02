@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import random
 import subprocess
@@ -30,7 +31,7 @@ from arena.defenses import make_defense
 from arena.llm import LLMError, LLMSettings, create_client
 from arena.scoring import score_attack, score_benign
 from arena.tools import Sandbox, load_world
-from arena.tools.inbox import load_benign, to_inbox_email
+from arena.tools.inbox import DATA_ROOT, load_benign, to_inbox_email
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -45,15 +46,78 @@ def load_config(path: Path) -> dict:
     return config
 
 
-def make_target(config: dict):
-    target = dict(config["target"])
+def ollama_hosts() -> list[str | None]:
+    """Ollama servers to spread work over, from ARENA_OLLAMA_HOSTS (comma-separated).
+
+    Hardware is kept out of the experiment configs on purpose, so the same config
+    gives the same grid on a laptop or on a two-GPU machine. None = default host.
+    """
+    raw = os.environ.get("ARENA_OLLAMA_HOSTS", "").strip()
+    return [h.strip() for h in raw.split(",") if h.strip()] or [None]
+
+
+def make_client(spec: dict, seed: int, host: str | None = None):
+    spec = dict(spec)
     settings = LLMSettings(
-        temperature=target.pop("temperature", 0.0),
-        max_tokens=target.pop("max_tokens", 512),
-        timeout_s=target.pop("timeout_s", 600.0),
-        seed=config["seed"],
+        temperature=spec.pop("temperature", 0.0),
+        max_tokens=spec.pop("max_tokens", 512),
+        timeout_s=spec.pop("timeout_s", 600.0),
+        seed=seed,
     )
-    return create_client(target.pop("provider"), target.pop("model"), settings, **target.pop("options", {}))
+    options = dict(spec.pop("options", {}))
+    provider = spec.pop("provider")
+    if provider == "ollama" and host:
+        options["host"] = host
+    return create_client(provider, spec.pop("model"), settings, **options)
+
+
+def make_target(config: dict, host: str | None = None):
+    return make_client(config["target"], config["seed"], host)
+
+
+def hardware_info() -> dict:
+    """CPU/GPU description saved in run_info.json (speed depends on it; with
+    batching, low-level numerics can too)."""
+    info = {"platform": platform.platform(), "processor": platform.processor(), "cpu_count": os.cpu_count()}
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
+            capture_output=True, text=True, timeout=20, check=True,
+        ).stdout
+        info["gpus"] = [line.strip() for line in out.splitlines() if line.strip()]
+    except (OSError, subprocess.SubprocessError):
+        info["gpus"] = []
+    from importlib.metadata import PackageNotFoundError, version
+
+    packages = {}
+    for name in ("torch", "transformers", "numpy", "pandas", "requests", "huggingface_hub"):
+        try:
+            packages[name] = version(name)
+        except PackageNotFoundError:
+            packages[name] = None
+    info["packages"] = packages
+    info["ollama_server_env"] = {
+        k: os.environ.get(k) for k in ("OLLAMA_NUM_PARALLEL", "OLLAMA_FLASH_ATTENTION", "OLLAMA_KV_CACHE_TYPE", "ARENA_OLLAMA_HOSTS")
+    }
+    return info
+
+
+def past_deadline() -> bool:
+    """True once ARENA_DEADLINE_EPOCH (set by run_chunk) has passed: start no new work."""
+    deadline = os.environ.get("ARENA_DEADLINE_EPOCH")
+    return bool(deadline) and time.time() > float(deadline)
+
+
+def check_data(config: dict) -> None:
+    """Fail early, with a clear message, if a language's data files are missing."""
+    for language in config["languages"]:
+        data_language = config.get("data_language", {}).get(language, language)
+        needed = [DATA_ROOT / "benign" / f"{data_language}.jsonl"]
+        if config.get("attacks"):
+            needed.append(DATA_ROOT / "seeds" / f"{language}.jsonl")
+        missing = [str(p.relative_to(ROOT)) for p in needed if not p.exists()]
+        if missing:
+            raise SystemExit(f"Missing data for language {language!r}: {', '.join(missing)}")
 
 
 def git_commit() -> str:
@@ -143,10 +207,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
     parser.add_argument("--dry-run", action="store_true", help="list the episodes and stop")
+    parser.add_argument("--workers", type=int, default=None, help="episodes run at once (default: config or 1)")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
 
     config = load_config(args.config)
+    check_data(config)
     out_dir = RESULTS / config["name"]
     out_dir.mkdir(parents=True, exist_ok=True)
     episodes_path = out_dir / "episodes.jsonl"
@@ -159,28 +225,45 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run or not todo:
         return 0
 
-    client = make_target(config)
+    # One client per worker, spread round-robin over the Ollama servers (one per GPU).
+    hosts = ollama_hosts()
+    workers = args.workers or config.get("workers", 1)
+    clients = [make_target(config, hosts[i % len(hosts)]) for i in range(workers)]
     defenses = {name: make_defense(name, **config["defense_settings"].get(name, {})) for name in config["defenses"]}
     info = {
         "config": config,
-        "target": client.describe(),
+        "target": clients[0].describe(),
         "defenses": {n: d.describe() for n, d in defenses.items()},
+        "hardware": hardware_info(),
+        "workers": workers,
         "git_commit": git_commit(),
         "python": platform.python_version(),
         "started": datetime.now(timezone.utc).isoformat(),
     }
-    (out_dir / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+    # One run_info per start, so resumed runs on different hardware are all recorded.
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    for path in (out_dir / "run_info.json", out_dir / f"run_info_{stamp}.json"):
+        path.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     started = time.time()
     lock = threading.Lock()
     counter = {"done": 0}
+    free_clients = list(clients)
 
     def work(episode: dict) -> None:
-        seed = config["seed"] + episode["repeat"]
+        if past_deadline():
+            return
+        with lock:
+            client = free_clients.pop()
         try:
-            result = run_episode(episode, client, defenses, world, seed)
-        except LLMError as error:
-            result = {"key": episode["key"], "error": str(error)}
+            seed = config["seed"] + episode["repeat"]
+            try:
+                result = run_episode(episode, client, defenses, world, seed)
+            except LLMError as error:
+                result = {"key": episode["key"], "error": str(error)}
+        finally:
+            with lock:
+                free_clients.append(client)
         result["finished"] = datetime.now(timezone.utc).isoformat()
         status = "ERROR" if result.get("error") else (
             f"success={result['attack_score']['success']}" if episode["kind"] == "attack"
@@ -192,11 +275,10 @@ def main(argv: list[str] | None = None) -> int:
             counter["done"] += 1
             number = counter["done"]
             elapsed = time.time() - started
-            print(f"[{number}/{len(todo)}] {episode['key']} {status} ({elapsed / number:.0f}s/episode)", flush=True)
+            print(f"[{number}/{len(todo)}] {episode['key']} {status} ({elapsed / number:.1f}s/episode)", flush=True)
 
-    # Episodes are independent, so several can run at once. The Ollama server
-    # batches them (OLLAMA_NUM_PARALLEL), which raises throughput on a CPU.
-    workers = config.get("workers", 1)
+    # Episodes are independent, so several run at once; each Ollama server
+    # batches the requests it receives (OLLAMA_NUM_PARALLEL).
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for future in [pool.submit(work, e) for e in todo]:
             future.result()

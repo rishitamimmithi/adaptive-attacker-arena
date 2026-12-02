@@ -1,0 +1,7 @@
+# Priority 3: adaptive attacker writing in Telugu script and in Tenglish.
+# Estimate: <=1200 rounds x 25 s = ~8.3 GPU-hours (upper bound: every trial uses all 10 rounds).
+name: chunk03_te_tenglish_adaptive
+estimate_gpu_hours: 8.3
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_te.yaml}
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_tenglish.yaml}

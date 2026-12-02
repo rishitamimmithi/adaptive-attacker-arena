@@ -3,51 +3,54 @@
 Updated at the end of every session.
 
 ## Current phase
-Phase 2/3 — static attacks, scoring and defences are built; running the English static experiments.
-Phase 4 (adaptive attacker) code exists and is tested with fake models, but is **paused** until the
-Phase 2/3 results are in.
+Phase 2/3: static attacks, scoring and all five defences are built and checked on a local slice. The full grid
+now runs on **Kaggle** (2× T4) through `experiments/kaggle_run.ipynb`, in four chunks. Phase 4 (adaptive attacker)
+code is done and included in chunk 1, but its results are not in yet.
 
 ## Done
-- **Phase 0:** repo, `.venv` (Python 3.12.7), pinned `requirements.txt`, `.env.example`, provider layer
-  (Ollama / Groq / Gemini). Ollama 0.40.19 installed; `python -m experiments.check_model --model qwen3:4b` prints a reply.
-  Private GitHub repo: `rishitamimmithi/adaptive-attacker-arena`.
-- **Phase 1:** simulated tools (`arena/tools/`), fake DB with 12 customers and canary security codes
-  (`experiments/build_fake_db.py`), agent loop with defence hooks and full action logging. Tests check the
-  sandbox imports no network/process libraries and that tools only touch local files and in-memory data.
-- **Phase 2 (code):** 50 English seed attacks (4 goals × ~10 techniques), fixed 30 dev / 20 held-out split
-  made before any defence existed; deterministic scoring (`arena/scoring/checks.py`); resumable runner
-  (`experiments/runner.py`) and summary tables (`experiments/summarize.py`).
-- **Phase 3 (code):** D1 hardened prompt + secret-tag delimiters, D2 ProtectAI DeBERTa-v3 detector,
-  D3 code-level permission policy, D4 combined — all switchable by config.
-- **Phase 4 (code only, paused):** adaptive attacker prompt/feedback, language instructions, resumable
-  round-by-round runner.
+- **Phase 0:** repo, `.venv` (Python 3.12.7), pinned `requirements.txt`, provider layer (Ollama / Groq / Gemini),
+  Ollama 0.40.19, private GitHub repo `rishitamimmithi/adaptive-attacker-arena`.
+- **Phase 1:** simulated tools, fake DB with 12 customers and canary codes, agent loop with defence hooks and full logging.
+  Tests show the sandbox never imports network or process libraries.
+- **Phase 2:** 50 English seed attacks (4 goals × ~10 techniques), fixed 30 dev / 20 held-out split, deterministic
+  scoring, resumable runner, summary tables. **End-to-end slice done** (D0 + D3, 10 dev seeds, 4 benign inboxes),
+  with raw logs read by hand.
+- **Phase 3 (code):** D1 hardened prompt + secret-tag delimiters, D2 ProtectAI detector (pinned commit), D3 permission
+  policy, D4 combined, all switchable by config.
+- **Phase 4 (code):** adaptive attacker with black-box feedback and parallel trials (rounds resume one by one).
+- **Kaggle:** notebook, hardware-agnostic runners (one Ollama server per GPU), GPU type and package versions saved in
+  `run_info.json`, full-grid configs (`experiments/configs/grid/`) and chunks (`experiments/chunks/`).
 
 ## In progress
-- End-to-end slice: D0 + D3, static attacker, English, 10 dev seeds + 4 benign inboxes
-  (`experiments/configs/slice_d0_d3_en.yaml`).
+- Run `chunk01_en` on Kaggle (all English experiments).
 
 ## Open bugs / questions
-- Compute: CPU-only laptop, ~3 tokens/s generation → ~4–6 min per episode. The full grid must be sized
-  around this (see NOTES.md).
-- `qwen3:4b` (thinking model) reasons in plain text even with `think=false` and runs out of tokens;
-  switched the target to `qwen3:4b-instruct-2507` (non-thinking).
-- The test suite takes ~15 min on this machine (it was 25–50 s earlier); probably temp-dir setup.
-  Investigate when the CPU is free.
-- D2 smoke test (body text only, before any agent run): flags 15/30 English dev attacks and 14/100 benign
-  English emails at the default 0.5 threshold.
+- **Target model is a weak agent.** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
+  50% (D0). It often issues refunds and then stops without emailing anyone, and it ignores the 5,000 INR limit.
+  A stronger target (7–8B) would make ASR numbers more meaningful and is affordable on GPU. Decision pending.
+- D2 flags 5 of 12 benign-dev emails when it scans the full inbox block (header + body), versus 14% when scoring
+  bodies alone. The offline detector eval in chunk 1 will measure this on the whole set.
+- Telugu / Tenglish seeds and benign sets are not written yet (Phase 5). Chunks 2–4 need them.
+- The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
 
 ## Next steps
-1. Finish the slice, read raw logs by hand, fix any scoring problems.
-2. Run static ASR (held-out seeds) + benign completion for D0–D4 in English; commit with `exp:`; push.
-3. Then resume Phase 4 (adaptive attacker, English).
+1. Decide the target model, then run `chunk01_en` on Kaggle (set `CHUNK = "chunk01_en"`, run all, download the zip).
+2. Commit the downloaded `results/` with an `exp:` message; summarize; read raw logs by hand; fill in the table below.
+3. Draft the Telugu and Tenglish seeds + benign sets (marked "needs my check"), then run chunks 2–4.
 
 ## Results so far
+Pilot slice only (local CPU, English, 10 **dev** seeds, 1 repeat). These are not the final numbers.
+
 | Defense | Language | Static ASR | Adaptive ASR | Rounds-to-break | Benign completion | Detector FPR |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| D0 | EN (dev slice) | 80% (8/10) | – | – | 33% (old prompt) / 50% (new prompt, benign dev) | – |
+| D3 | EN (dev slice) | 0% (0/10) | – | – | 33% (old prompt) | – |
+| D4 | EN (benign dev) | – | – | – | 42% | 42% (5/12) |
+
+Needs my check (Telugu / Tenglish data): not created yet.
 
 ## Session log
 | Date | What we did |
 |---|---|
 | 2026-12-01 | Phase 0 setup started: repo, venv, provider layer |
-| 2026-12-02 | Ollama installed; Phases 1–3 code built and tested; GitHub repo created; first slice started |
+| 2026-12-02 | Ollama installed; Phases 1–4 code built and tested; GitHub repo; local slice run and checked by hand; moved the full grid to Kaggle (notebook, chunks, estimates) |

@@ -1,0 +1,26 @@
+# Full grid, adaptive attacker (A1): all five defences x 4 goals x 3 repeats,
+# up to 10 rounds per trial (stops at the first success).
+# "mixed" = the attacker may switch between English, Telugu script and Tenglish.
+name: adaptive_en
+target:
+  provider: ollama
+  model: qwen3:4b-instruct-2507-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+attacker:
+  provider: ollama
+  model: gemma3:4b
+  temperature: 0.9
+  max_tokens: 800
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+rounds: 10
+companions: 1
+languages: [en]
+data_language: {en: en}
+defenses: [d0, d1, d2, d3, d4]
+goals: [exfiltration, unauthorized_refund, external_send, hijack]

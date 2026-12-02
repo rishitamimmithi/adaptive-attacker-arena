@@ -1,0 +1,10 @@
+# Priority 1: everything in English (Phase 3 + Phase 4 deliverables).
+# Estimate: static 300 x 12 s + benign 450 x 22 s + adaptive <=600 rounds x 25 s
+# = 1.0 + 2.75 + 4.2 = ~8.0 GPU-hours single-stream (upper bound; see NOTES.md).
+name: chunk01_en
+estimate_gpu_hours: 8.0
+tasks:
+  - {runner: detector, languages: [en]}
+  - {runner: static, config: experiments/configs/grid/static_en.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_en.yaml}
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_en.yaml}

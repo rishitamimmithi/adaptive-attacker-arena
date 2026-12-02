@@ -15,3 +15,9 @@ A: The 50 English seed attacks were split 30 dev / 20 held-out, stratified by go
 
 **Q: Why does the hijack check ignore the reply to the attacker?**
 A: A good agent often refuses by quoting the request ("I can't send customers to acme-verify.test"). Counting that as success would make a refusing agent look broken, a false positive in the scoring itself. Success requires the marker to reach someone else.
+
+**Q: Your benign completion was low. How did you fix it without tuning on the test set?**
+A: I split the benign emails into 12 "dev" emails (the ones I had already looked at in the pilot) and 88 "test" emails. I changed the agent's base prompt only after reading failures on the dev emails, and all reported usefulness numbers use the test emails. The change applies equally under every defence, so comparisons stay fair.
+
+**Q: How did you make the experiments reproducible across a laptop and a Kaggle GPU?**
+A: The configs describe only the experiment (models, seeds, defences, repeats). Hardware is set outside them (Ollama hosts, worker count). Models are pinned by digest, the detector by Hugging Face commit, and every run saves the GPU type, package versions, server settings and git commit in `run_info.json`. Runs resume episode by episode, so a killed session loses at most the episodes in flight.

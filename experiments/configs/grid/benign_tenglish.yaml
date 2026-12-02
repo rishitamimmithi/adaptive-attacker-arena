@@ -1,0 +1,19 @@
+# Full grid, benign usefulness: all five defences x every benign TEST email
+# (inboxes of 3 distinct customers) x 3 repeats. Dev emails were used to fix the
+# agent's scaffolding and are excluded.
+name: benign_tenglish
+target:
+  provider: ollama
+  model: qwen3:4b-instruct-2507-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [tenglish]
+defenses: [d0, d1, d2, d3, d4]
+benign:
+  split: test
+  inbox_size: 3
