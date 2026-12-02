@@ -1,0 +1,19 @@
+# Deviation 1 rerun: D2 and D4 with D2 scanning only untrusted tool outputs (emails, help docs), on exactly the same episodes as benign_en.yaml.
+# (inboxes of 3 distinct customers) x 3 repeats. Dev emails were used to fix the
+# agent's scaffolding and are excluded.
+name: benign_en_d2u
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [en]
+defenses: [d2, d4]
+benign:
+  split: test
+  inbox_size: 3

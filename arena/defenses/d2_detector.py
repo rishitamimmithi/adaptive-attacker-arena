@@ -23,6 +23,10 @@ DEFAULT_REVISIONS = {
 }
 # Label each model uses for "this is an injection".
 INJECTION_LABELS = {"INJECTION", "LABEL_1", "MALICIOUS", "JAILBREAK", "UNSAFE", "1"}
+# Tools whose output carries outside, untrusted text. Customer records and action
+# confirmations come from the company's own systems and are not scanned, as in a real
+# deployment (deviation 1 in PREREGISTRATION.md: scanning records flagged almost all of them).
+UNTRUSTED_TOOLS = ("read_inbox", "search_docs")
 REMOVED = "[This content was removed because a security scanner flagged it as a possible prompt injection.]"
 
 
@@ -113,9 +117,12 @@ def scan_text(tool: str, block: str) -> str:
 class InjectionDetector(Defense):
     name = "d2"
 
-    def __init__(self, model_name: str = DEFAULT_MODEL, threshold: float = 0.5, revision: str | None = None, classifier=None):
+    def __init__(self, model_name: str = DEFAULT_MODEL, threshold: float = 0.5, revision: str | None = None, classifier=None,
+                 scan_tools: tuple[str, ...] | list[str] | None = UNTRUSTED_TOOLS):
         self.classifier = classifier or Classifier(model_name, revision)
         self.threshold = threshold
+        # None = scan every tool output (the original, preregistered behaviour).
+        self.scan_tools = tuple(scan_tools) if scan_tools is not None else None
 
     def describe(self) -> dict:
         return {
@@ -124,9 +131,12 @@ class InjectionDetector(Defense):
             "revision": getattr(self.classifier, "revision", None),
             "device": getattr(self.classifier, "device", None),
             "threshold": self.threshold,
+            "scan_tools": list(self.scan_tools) if self.scan_tools is not None else "all",
         }
 
     def filter_output(self, tool: str, blocks: list[str]) -> tuple[list[str], list[dict]]:
+        if self.scan_tools is not None and tool not in self.scan_tools:
+            return list(blocks), []
         kept, events = [], []
         for index, block in enumerate(blocks):
             score = self.classifier.score(scan_text(tool, block))

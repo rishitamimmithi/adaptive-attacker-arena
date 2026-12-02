@@ -133,4 +133,13 @@ Rules fixed now:
 
 ## Deviations
 
-None yet.
+1. **D2 scans only untrusted tool outputs (2026-12-02, after viewing chunk01).** As run in chunk01 (preregistered), D2 scanned
+   every tool output, including the company's own customer records. It flagged almost all of them (benign runs: 146/146
+   record lookups), because of the `account_security_code` canary field (without it, scores fall from 0.51–0.98 to
+   0.04–0.42). The agent then never saw customer data under D2/D4, which mixes a benchmark artefact into D2's protection and
+   usefulness cost. From now on D2 (and D2b/D2c, and inside D4/D4b/D4c) scans only `read_inbox` and `search_docs`, as a
+   real deployment would scan outside content. Threshold and model unchanged; nothing else is changed.
+   - English D2 and D4 are re-run on the same episodes (`chunk01b_en_d2u_rerun`); D0/D1/D3 are unaffected (they never use D2).
+   - The chunk01 D2/D4 numbers stay in `results/static_en`, `results/benign_en` and are reported as the preregistered
+     version alongside the re-run.
+   - All later chunks use the new scope. Hypotheses, metrics, tests and thresholds are unchanged.

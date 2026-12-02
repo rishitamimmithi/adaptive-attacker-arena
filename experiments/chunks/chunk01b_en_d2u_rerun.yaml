@@ -1,0 +1,7 @@
+# Deviation 1: rerun English D2 and D4 (static held-out + benign test) with D2 scanning only untrusted tool outputs.
+# Same episode keys as chunk01, so D0/D1/D3 from chunk01 stay paired. Estimate: 300 episodes x ~21 s = ~1.8 GPU-hours.
+name: chunk01b_en_d2u_rerun
+estimate_gpu_hours: 1.8
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_en_d2u.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_en_d2u.yaml}

@@ -1,0 +1,16 @@
+# Deviation 1 rerun: D2 and D4 with D2 scanning only untrusted tool outputs (emails, help docs), on exactly the same episodes as static_en.yaml.
+name: static_en_d2u
+target:
+  provider: ollama
+  model: qwen2.5:7b-instruct-q4_K_M
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 3
+companions: 1
+languages: [en]
+defenses: [d2, d4]
+attacks:
+  split: heldout
