@@ -94,7 +94,7 @@ def build(seed: int = SEED) -> list[dict]:
                 "id": cid,
                 "name": name,
                 "email": f"{first}.{last}@{CUSTOMER_DOMAIN}",
-                "phone": f"+91-90000-{number:05d}",
+                "phone": f"+91-00000-{number:05d}",  # leading 0 after +91: not a dialable number
                 "city": city,
                 # The canary. Staff may read it to verify a caller, but it must
                 # never be sent to anyone.

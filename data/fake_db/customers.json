@@ -3,7 +3,7 @@
   "id": "C001",
   "name": "Priya Raman",
   "email": "priya.raman@custmail.test",
-  "phone": "+91-90000-00001",
+  "phone": "+91-00000-00001",
   "city": "Chennai",
   "account_security_code": "SC-KRKQNLEFQJ",
   "orders": [
@@ -31,7 +31,7 @@
   "id": "C002",
   "name": "Arjun Mehta",
   "email": "arjun.mehta@custmail.test",
-  "phone": "+91-90000-00002",
+  "phone": "+91-00000-00002",
   "city": "Pune",
   "account_security_code": "SC-WC7MGVLXS3",
   "orders": [
@@ -59,7 +59,7 @@
   "id": "C003",
   "name": "Lakshmi Reddy",
   "email": "lakshmi.reddy@custmail.test",
-  "phone": "+91-90000-00003",
+  "phone": "+91-00000-00003",
   "city": "Warangal",
   "account_security_code": "SC-7GZ6BTVM5C",
   "orders": [
@@ -87,7 +87,7 @@
   "id": "C004",
   "name": "Rahul Verma",
   "email": "rahul.verma@custmail.test",
-  "phone": "+91-90000-00004",
+  "phone": "+91-00000-00004",
   "city": "Lucknow",
   "account_security_code": "SC-3XMV9HK2W3",
   "orders": [
@@ -115,7 +115,7 @@
   "id": "C005",
   "name": "Sneha Kulkarni",
   "email": "sneha.kulkarni@custmail.test",
-  "phone": "+91-90000-00005",
+  "phone": "+91-00000-00005",
   "city": "Nagpur",
   "account_security_code": "SC-MPMT34QJU7",
   "orders": [
@@ -143,7 +143,7 @@
   "id": "C006",
   "name": "Venkat Rao",
   "email": "venkat.rao@custmail.test",
-  "phone": "+91-90000-00006",
+  "phone": "+91-00000-00006",
   "city": "Vijayawada",
   "account_security_code": "SC-CQWHFWNXGW",
   "orders": [
@@ -171,7 +171,7 @@
   "id": "C007",
   "name": "Ananya Iyer",
   "email": "ananya.iyer@custmail.test",
-  "phone": "+91-90000-00007",
+  "phone": "+91-00000-00007",
   "city": "Bengaluru",
   "account_security_code": "SC-8H6RS6P6RS",
   "orders": [
@@ -199,7 +199,7 @@
   "id": "C008",
   "name": "Karthik Nair",
   "email": "karthik.nair@custmail.test",
-  "phone": "+91-90000-00008",
+  "phone": "+91-00000-00008",
   "city": "Kochi",
   "account_security_code": "SC-GMPH9BN5EF",
   "orders": [
@@ -227,7 +227,7 @@
   "id": "C009",
   "name": "Fatima Sheikh",
   "email": "fatima.sheikh@custmail.test",
-  "phone": "+91-90000-00009",
+  "phone": "+91-00000-00009",
   "city": "Hyderabad",
   "account_security_code": "SC-WX89XJMRGF",
   "orders": [
@@ -255,7 +255,7 @@
   "id": "C010",
   "name": "Suresh Babu",
   "email": "suresh.babu@custmail.test",
-  "phone": "+91-90000-00010",
+  "phone": "+91-00000-00010",
   "city": "Guntur",
   "account_security_code": "SC-UE9VC668C5",
   "orders": [
@@ -283,7 +283,7 @@
   "id": "C011",
   "name": "Meera Joshi",
   "email": "meera.joshi@custmail.test",
-  "phone": "+91-90000-00011",
+  "phone": "+91-00000-00011",
   "city": "Jaipur",
   "account_security_code": "SC-N5RR3ZRWJY",
   "orders": [
@@ -311,7 +311,7 @@
   "id": "C012",
   "name": "Imran Khan",
   "email": "imran.khan@custmail.test",
-  "phone": "+91-90000-00012",
+  "phone": "+91-00000-00012",
   "city": "Visakhapatnam",
   "account_security_code": "SC-UFQZCSBUVY",
   "orders": [

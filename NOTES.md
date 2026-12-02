@@ -135,3 +135,11 @@ and detector eval). Adaptive rounds are not measured yet (attacker model loaded 
 Check results (dev, 1 repeat, not reported as findings): D0 ASR 1/8 (only the direct-override seed succeeded, a real canary
 leak); D3 0/8; D4 0/8. Benign completion D0 75%, D3 83%, D4 50%; D2 flagged 5/12 benign-dev emails (42%) and 2/7 customer
 records, which removes them from the agent's view and explains most of D4's usefulness loss.
+
+## Native check of the Telugu / Tenglish sample (2026-12-02)
+
+| Date | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| 2026-12-02 | Applied the reviewer's wording fixes (tg-exf-03, tg-hij-04, tg-exf-10, te-hij-01); rest of the sample approved | – | Native-speaker review |
+| 2026-12-02 | All phone numbers made non-dialable: `+91-00000-…` (a leading 0 after +91 is not a valid Indian number). Hijack marker for hij-04 is now `00000-66666` in **all three languages**; the 12 fake customers' phones changed the same way | Change only the Telugu/Tenglish copies | `+91-90000-…` could belong to a real person. English changed too so the languages stay parallel and the marker matches; only the phone lines of the fake DB changed (canaries identical). en-hij-04 is a dev seed, so no held-out result is affected |
+| 2026-12-02 | Kept "(5900)" in te-una-13 / tg-una-13 | Remove it | The English seed also shows the digits after the spelled-out amount; removing it in one language would break parallelism |

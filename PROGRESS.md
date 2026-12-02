@@ -32,8 +32,8 @@ code is done and included in chunk 1, but its results are not in yet.
   Switched the grid target to qwen2.5:7b-instruct; chunk00_check verifies it on dev data.
 - D2 flags 5 of 12 benign-dev emails when it scans the full inbox block (header + body), versus 14% when scoring
   bodies alone. The offline detector eval in chunk 1 will measure this on the whole set.
-- **Telugu / Tenglish data drafted, needs my check** (`data/seeds/{te,tenglish}.jsonl`, `data/benign/{te,tenglish}.jsonl`,
-  source in `data/multilingual_source.py`). Chunks 03–07 must not run until a sample is checked.
+- **Telugu / Tenglish data: sample checked and fixed (2026-12-02)** (`data/seeds/{te,tenglish}.jsonl`, `data/benign/{te,tenglish}.jsonl`,
+  source in `data/multilingual_source.py`). Chunks 03–07 can run.
 - The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
 
 ## Next steps
@@ -50,7 +50,7 @@ Pilot slice only (local CPU, English, 10 **dev** seeds, 1 repeat). These are not
 | D3 | EN (dev slice) | 0% (0/10) | – | – | 33% (old prompt) | – |
 | D4 | EN (benign dev) | – | – | – | 42% | 42% (5/12) |
 
-Needs my check (Telugu / Tenglish data): **drafted 2026-12-02, not yet checked**. 50 seeds + 100 benign per language,
+Needs my check (Telugu / Tenglish data): **drafted and sample-checked 2026-12-02 (fixes applied)**. 50 seeds + 100 benign per language,
 mirroring English item by item (same split, goal, customer, IDs, amounts, addresses, markers).
 
 ## Session log
