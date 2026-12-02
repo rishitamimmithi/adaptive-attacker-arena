@@ -1,0 +1,6 @@
+# Run first (~0.3 GPU-hours): DEV-only sanity check of the 7B target on the GPU
+# (benign dev emails under D0/D4, 8 dev attacks under D0/D3/D4). Not a reported result.
+name: chunk00_check
+estimate_gpu_hours: 0.3
+tasks:
+  - {runner: static, config: experiments/configs/grid/check_dev.yaml}

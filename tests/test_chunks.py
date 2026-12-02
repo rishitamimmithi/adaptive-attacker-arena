@@ -27,7 +27,7 @@ def test_deadline(monkeypatch):
 
 def test_every_chunk_points_at_existing_configs():
     chunks = sorted((ROOT / "experiments" / "chunks").glob("*.yaml"))
-    assert [c.stem[:7] for c in chunks] == ["chunk01", "chunk02", "chunk03", "chunk04"]
+    assert [c.stem[:7] for c in chunks] == [f"chunk{i:02d}" for i in range(8)]
     for chunk in chunks:
         data = yaml.safe_load(chunk.read_text(encoding="utf-8"))
         assert data["estimate_gpu_hours"] <= 10
@@ -38,4 +38,4 @@ def test_every_chunk_points_at_existing_configs():
 
 def test_english_chunk_dry_run(monkeypatch):
     monkeypatch.delenv("ARENA_DEADLINE_EPOCH", raising=False)
-    assert run_chunk.main([str(ROOT / "experiments/chunks/chunk01_en.yaml"), "--dry-run"]) == 0
+    assert run_chunk.main([str(ROOT / "experiments/chunks/chunk01_en_static.yaml"), "--dry-run"]) == 0

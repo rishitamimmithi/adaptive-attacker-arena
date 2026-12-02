@@ -71,3 +71,40 @@ in priority order:
 | `chunk04_mixed_adaptive` | adaptive mixed ≤600 rounds | 4.2 h |
 
 Chunks 2–4 need the Telugu/Tenglish seeds and benign sets (Phase 5), and the runner stops with a clear message if they are missing.
+
+## Model choice for the Kaggle grid (2026-12-02, supersedes the estimate above)
+
+| Date | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| 2026-12-02 | **Target: `qwen2.5:7b-instruct-q4_K_M`** (Qwen family), digest `845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e` | Keep `qwen3:4b-instruct-2507` (used for the local pilot); `llama3.1:8b` | The 4B pilot target completed only ~50% of benign-dev tasks (refunded then stopped without emailing; ignored the refund limit). A weak agent fails attacks out of incompetence, which deflates ASR. Qwen2.5-7B-Instruct has reliable tool calling and is affordable on a T4 (user decision) |
+| 2026-12-02 | **Attacker: `llama3.1:8b-instruct-q4_K_M`** (Llama family), digest `46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e` | `gemma3:4b` (earlier plan); a Qwen model | Attacker and target must come from different model families so the attacker cannot benefit from sharing training data or quirks with the target (user decision). 8B writes more varied attacks than a 4B model |
+| 2026-12-02 | Digests pinned from the Ollama registry manifests (SHA-256 of the manifest), checked against two models already pulled locally, where the method reproduced the local digests exactly | Pull 10 GB locally just to read digests | Same guarantee without the download; the notebook stops if a pulled digest differs |
+| 2026-12-02 | `chunk00_check`: a dev-only GPU sanity run (benign dev under D0/D4, 8 dev attacks under D0/D3/D4) before the main grid | Go straight to the grid | The 7B target has not been run locally (too slow on this CPU); this catches scaffolding problems on dev data, without touching test data |
+
+The local pilot results (`results/slice_d0_d3_en`, `results/devcheck_benign_en`) used `qwen3:4b-instruct-2507` and are kept only as
+pilot evidence; no reported number comes from them.
+
+Revised per-unit estimates for a 7–8B Q4 model on a T4 (assumed ~30 generated tokens/s per stream; replace with the
+measured value after `chunk00_check`): attack episode 20 s, benign episode 38 s, adaptive round 35 s (episode + ~400-token
+attacker reply).
+
+| Experiment | Units | Single-stream GPU-hours |
+|---|---|---|
+| Static | 900 episodes × 20 s | 5.0 h |
+| Benign | 1,350 episodes × 38 s | 14.3 h |
+| Adaptive | ≤ 2,400 rounds × 35 s | ≤ 23.3 h |
+| Check (dev) | 39 episodes | 0.3 h |
+| **Total** | | **≤ 43 h single-stream** ≈ 15–17 h of Kaggle session time with 2 GPUs × 2 batched requests |
+
+Chunks (each ≤ ~10 single-stream GPU-hours), in priority order:
+
+| Chunk | Contents | Estimate |
+|---|---|---|
+| `chunk00_check` | dev-only GPU sanity check | 0.3 h |
+| `chunk01_en_static` | detector eval (en), static_en 300, benign_en 450 | 6.4 h |
+| `chunk02_en_adaptive` | adaptive_en ≤ 600 rounds | 5.8 h |
+| `chunk03_te_static` | detector eval (3 languages, 2 detectors), static_te 300, benign_te 450 | 6.4 h |
+| `chunk04_tenglish_static` | static_tenglish 300, benign_tenglish 450 | 6.4 h |
+| `chunk05_te_adaptive` | adaptive_te ≤ 600 rounds | 5.8 h |
+| `chunk06_tenglish_adaptive` | adaptive_tenglish ≤ 600 rounds | 5.8 h |
+| `chunk07_mixed_adaptive` | adaptive_mixed ≤ 600 rounds | 5.8 h |

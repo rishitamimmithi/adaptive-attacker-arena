@@ -1,0 +1,8 @@
+# Priority 3: Telugu-script static attacks + benign, and detector eval for all languages with both detectors.
+# Needs Phase 5 data. Estimate: 300 x 20 s + 450 x 38 s = ~6.4 GPU-hours.
+name: chunk03_te_static
+estimate_gpu_hours: 6.4
+tasks:
+  - {runner: detector, languages: [en, te, tenglish], models: [null, NeuralTrust/prompt-guard-oss-small]}
+  - {runner: static, config: experiments/configs/grid/static_te.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_te.yaml}

@@ -4,7 +4,7 @@
 name: benign_en
 target:
   provider: ollama
-  model: qwen3:4b-instruct-2507-q4_K_M
+  model: qwen2.5:7b-instruct-q4_K_M
   temperature: 0.0
   max_tokens: 768
   options:

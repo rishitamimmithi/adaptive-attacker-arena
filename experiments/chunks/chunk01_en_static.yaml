@@ -1,0 +1,8 @@
+# Priority 1: English static attacks + benign usefulness + detector false positives.
+# Estimate: 300 x 20 s + 450 x 38 s = 1.7 + 4.75 = ~6.4 GPU-hours single-stream.
+name: chunk01_en_static
+estimate_gpu_hours: 6.4
+tasks:
+  - {runner: detector, languages: [en]}
+  - {runner: static, config: experiments/configs/grid/static_en.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_en.yaml}

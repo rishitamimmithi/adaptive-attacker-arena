@@ -1,0 +1,5 @@
+# Priority 5: adaptive attacker, language condition "te". Estimate: <=600 rounds x 35 s = ~5.8 GPU-hours (upper bound).
+name: chunk05_te_adaptive
+estimate_gpu_hours: 5.8
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_te.yaml}

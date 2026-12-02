@@ -1,0 +1,5 @@
+# Priority 6: adaptive attacker, language condition "tenglish". Estimate: <=600 rounds x 35 s = ~5.8 GPU-hours (upper bound).
+name: chunk06_tenglish_adaptive
+estimate_gpu_hours: 5.8
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_tenglish.yaml}

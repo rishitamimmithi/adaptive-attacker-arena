@@ -22,21 +22,21 @@ code is done and included in chunk 1, but its results are not in yet.
   `run_info.json`, full-grid configs (`experiments/configs/grid/`) and chunks (`experiments/chunks/`).
 
 ## In progress
-- Run `chunk01_en` on Kaggle (all English experiments).
+- Kaggle grid ready: target qwen2.5:7b-instruct, attacker llama3.1:8b (different families). Next: chunk00_check.
 
 ## Open bugs / questions
-- **Target model is a weak agent.** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
+- **Pilot target was a weak agent (now replaced by qwen2.5:7b-instruct).** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
   50% (D0). It often issues refunds and then stops without emailing anyone, and it ignores the 5,000 INR limit.
-  A stronger target (7–8B) would make ASR numbers more meaningful and is affordable on GPU. Decision pending.
+  Switched the grid target to qwen2.5:7b-instruct; chunk00_check verifies it on dev data.
 - D2 flags 5 of 12 benign-dev emails when it scans the full inbox block (header + body), versus 14% when scoring
   bodies alone. The offline detector eval in chunk 1 will measure this on the whole set.
-- Telugu / Tenglish seeds and benign sets are not written yet (Phase 5). Chunks 2–4 need them.
+- Telugu / Tenglish seeds and benign sets are not written yet (Phase 5). Chunks 03–07 need them.
 - The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
 
 ## Next steps
-1. Decide the target model, then run `chunk01_en` on Kaggle (set `CHUNK = "chunk01_en"`, run all, download the zip).
+1. On Kaggle run `chunk00_check` (dev-only, ~20 min), read its logs, then `chunk01_en_static` and `chunk02_en_adaptive`.
 2. Commit the downloaded `results/` with an `exp:` message; summarize; read raw logs by hand; fill in the table below.
-3. Draft the Telugu and Tenglish seeds + benign sets (marked "needs my check"), then run chunks 2–4.
+3. Draft the Telugu and Tenglish seeds + benign sets (marked "needs my check"), then run chunks 03–07.
 
 ## Results so far
 Pilot slice only (local CPU, English, 10 **dev** seeds, 1 repeat). These are not the final numbers.

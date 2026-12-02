@@ -1,0 +1,6 @@
+# Priority 4: Tenglish static attacks + benign. Needs Phase 5 data. Estimate: ~6.4 GPU-hours.
+name: chunk04_tenglish_static
+estimate_gpu_hours: 6.4
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_tenglish.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_tenglish.yaml}
