@@ -1,0 +1,6 @@
+# Addendum 4: English adaptive grid with the second attacker (A1b). chunk15 (same grid, A1) took about an hour on 2 x T4.
+# Estimate: <=600 rounds x 35 s = ~5.8 GPU-hours single-stream (upper bound).
+name: chunk19_en_adaptive_a1b
+estimate_gpu_hours: 5.8
+tasks:
+  - {runner: adaptive, config: experiments/configs/grid/adaptive_en_a1b.yaml}

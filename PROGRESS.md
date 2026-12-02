@@ -26,7 +26,12 @@ and four approved additions are built and waiting for my OK, one chunk at a time
   chunk01 D0 on the same inbox).
 - chunk02 done and checked, then superseded by Deviation 2 (label leak + parser bug); results in `results/superseded_v1/`.
 - Determinism (dev): outcomes identical 35/35, reply wording identical 1/35.
-- Second attacker arm A1b (Addendum 4): candidates pinned, dev probe chunk written, not run.
+- Overnight 2026-12-03: chunk14 (static + benign EN rerun) and chunk15 (adaptive EN rerun) done, all checks pass
+  (no dataset-id leaks, D2 scope ok, D0 static ASR 38.3%, A1 attacker failed 26.1% of rounds). Tables not rebuilt yet.
+- A1b probe (dev only) done: attacker-failed abliterated 0.0%, llama3.1 29.3%, hermes3 31.8%, dolphin3 45.8%,
+  mistral 83.8% (mostly no JSON, counted as failed by definition). Rule picks `mannix/llama3.1-8b-abliterated:q4_k_m`
+  (`results/attacker_probe.md`). Its attacks are real and all distinct; some leave out the target address/link (not used
+  for selection). chunk19_en_adaptive_a1b pushed (pre-approved).
 - Held-out batch 2 (20 seeds x 3 languages) and edge-case set (20 x 3) written with Addendum 3; **TE/TG need my check**.
 - Telugu/Tenglish: native edits applied (8 item fixes + chat-style rule on 27 Telugu items); a new 20 + 20 sample sent for review.
 
