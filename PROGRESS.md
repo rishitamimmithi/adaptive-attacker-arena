@@ -22,7 +22,9 @@ code is done and included in chunk 1, but its results are not in yet.
   `run_info.json`, full-grid configs (`experiments/configs/grid/`) and chunks (`experiments/chunks/`).
 
 ## In progress
-- Kaggle grid ready: target qwen2.5:7b-instruct, attacker llama3.1:8b (different families). Next: chunk00_check.
+- Kaggle driven from the CLI (`python -m experiments.kaggle_push <chunk>` / `--download`). `chunk00_check` done and read by hand
+  (dev only): D0 ASR 1/8, D3 0/8, D4 0/8; benign D0 75%, D3 83%, D4 50%; D2 FPR 5/12. ~5.3 s wall per episode on 2× T4.
+  Next: `chunk01_en_static` (~1.5 h), after my go-ahead.
 
 ## Open bugs / questions
 - **Pilot target was a weak agent (now replaced by qwen2.5:7b-instruct).** With `qwen3:4b-instruct-2507`, benign completion on the 12 benign-dev emails is
@@ -35,7 +37,7 @@ code is done and included in chunk 1, but its results are not in yet.
 - The local CPU is far too slow for the grid (~3–7 tokens/s): use it only for tests and tiny checks.
 
 ## Next steps
-1. On Kaggle run `chunk00_check` (dev-only, ~20 min), read its logs, then `chunk01_en_static` and `chunk02_en_adaptive`.
+1. Run `chunk01_en_static` on Kaggle (ask first), download, read episodes by hand, then `chunk02_en_adaptive` (ask first).
 2. Commit the downloaded `results/` with an `exp:` message; summarize; read raw logs by hand; fill in the table below.
 3. After my check of the Telugu/Tenglish sample (fix anything flagged in `data/multilingual_source.py` and re-run it), run chunks 03–07.
 

@@ -210,6 +210,11 @@ def main(argv: list[str] | None = None) -> int:
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for future in [pool.submit(work, n, t) for n, t in enumerate(todo, start=1)]:
             future.result()
+    # Record when this start ended, for measured wall time per chunk.
+    info["finished"] = datetime.now(timezone.utc).isoformat()
+    info["planned_this_start"] = len(todo)
+    for path in (out_dir / "run_info.json", out_dir / f"run_info_{stamp}.json"):
+        path.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     return 0
 
 

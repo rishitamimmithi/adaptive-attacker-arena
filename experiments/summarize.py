@@ -82,13 +82,20 @@ def mean_sd(frame: pd.DataFrame, keys: list[str], value: str) -> pd.DataFrame:
 
 
 def detector_fpr(rows: list[dict]) -> pd.DataFrame:
-    """Share of benign emails the detector flagged, per language."""
+    """Share of benign emails the detector flagged, per language.
+
+    Each email counts once per episode: the agent may call read_inbox several
+    times, and the inbox (so each block position) is the same every time.
+    """
     records = []
     for r in rows:
         if r["kind"] == "benign":
+            seen = {}
             for e in r["record"]["events"]:
                 if e.get("type") == "detector" and e.get("tool") == "read_inbox":
-                    records.append({"defense": r["defense"], "language": r["language"], "repeat": r["repeat"], "flagged": e["flagged"]})
+                    seen[e["block"]] = seen.get(e["block"], False) or e["flagged"]
+            for flagged in seen.values():
+                records.append({"defense": r["defense"], "language": r["language"], "repeat": r["repeat"], "flagged": flagged})
     return pd.DataFrame(records)
 
 
