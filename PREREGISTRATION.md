@@ -189,6 +189,9 @@ with the H1 computation, labelled post hoc; A1 vs A1b ASR per defence, descripti
   truly paired. English episodes are unchanged. No Telugu or Tenglish episode had run.
 - 2026-12-02: D2 scores the subject + body of each email (not the system header lines); decided on dev data before chunk01
   ran on the current commit.
+- 2026-12-03: the second-target dev check (`chunk10_t2_devcheck`) now takes inbox companions from the dev benign split
+  only (`companion_split: dev`), as its description already said; before, companions could come from test emails.
+  Found before chunk10 ran.
 
 ## Deviations
 
