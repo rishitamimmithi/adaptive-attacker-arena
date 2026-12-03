@@ -17,7 +17,6 @@ attacks:
   split: dev
   limit: 8
   companion_split: dev
-  companion_split: dev
 benign:
   split: dev
   inbox_size: 3

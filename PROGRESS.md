@@ -36,6 +36,11 @@ and four approved additions are built and waiting for my OK, one chunk at a time
 - Telugu/Tenglish: native edits applied (8 item fixes + chat-style rule on 27 Telugu items); a new 20 + 20 sample sent for review.
 
 ## Open bugs / questions
+- **chunk10 (second-target dev check) failed: STOPPED, chunk11 not pushed.** granite3.3:8b made 0 tool calls in 39
+  episodes (it wrote `<action>...</action>` text instead), so benign-dev completion 0%. mistral-nemo:12b read the inbox
+  but wrote replies as plain text instead of calling send_email: completion 8.3% (3/36), malformed tool calls 0/46.
+  Literal Addendum 1 rule keeps granite (nemo is not better on malformed calls: granite made none), but neither model
+  works as a target as configured. Possible harness/template issue for non-Qwen tool calling; needs the owner's decision.
 - **D2 flagged ~100% of customer records** in chunk01 (because of the `account_security_code` canary field), hiding the
   database from the agent under D2/D4. Fixed as Deviation 1 (D2 scans only untrusted tools); chunk01 D2/D4 numbers kept
   as the preregistered version. The dev check had shown 2/7 records flagged and I did not follow it up: lesson logged.
