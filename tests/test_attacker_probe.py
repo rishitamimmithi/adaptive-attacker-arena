@@ -78,3 +78,9 @@ def test_derived_nemo_model_is_wired_up():
     config = yaml.safe_load((pipeline.ROOT / "experiments/configs/grid/check_dev_t2_nemo_fixed.yaml").read_text(encoding="utf-8"))
     assert config["target"]["model"] == "mistral-nemo-arena:12b"
     assert config["attacks"]["split"] == config["benign"]["split"] == config["attacks"]["companion_split"] == "dev"
+
+
+def test_nemo_template_has_no_trailing_newline():
+    # a trailing newline puts "\n" after the final [/INST], so nemo writes tool calls as prose (chunk10b, v1)
+    template = (pipeline.ROOT / "experiments/templates/mistral-nemo-12b.tmpl").read_bytes()
+    assert template.endswith(b"{{- end }}")

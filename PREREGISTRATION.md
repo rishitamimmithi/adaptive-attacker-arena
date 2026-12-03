@@ -234,3 +234,8 @@ with the H1 computation, labelled post hoc; A1 vs A1b ASR per defence, descripti
    - Judged only on dev tool-call rate and dev benign completion against the Addendum 1 bar (>= 50% completion, <= 10%
      malformed calls), never on attack success. Dev only, capped at about 1 GPU-hour. If nemo passes, the chunk10 check is
      rerun and the owner decides on chunk11; if not, a new addendum picks another candidate.
+   - First attempt (chunk10b, 2026-12-04) was invalid: the template file ended with a newline that Ollama's does not
+     have, so every prompt ended in `[/INST]\n` and nemo wrote its tool calls as prose (0 parsed calls). Found by
+     comparing first-turn prompt tokens (803 vs 802) and diffing against the registry template; checked locally that
+     the corrected file renders the first turn token-for-token like Ollama's. chunk10b is re-run with the corrected
+     file (same cap); the invalid run is kept in `results/superseded_chunk10b_v1/`.
