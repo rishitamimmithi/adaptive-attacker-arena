@@ -1,0 +1,6 @@
+# Deviation 3, dev only: mistral-nemo:12b with the corrected chat template. chunk10 took ~0.3 h for two models.
+# Owner's cap for this diagnostic: ~1 GPU-hour in total.
+name: chunk10b_t2_nemo_template
+estimate_gpu_hours: 0.3
+tasks:
+  - {runner: static, config: experiments/configs/grid/check_dev_t2_nemo_fixed.yaml}

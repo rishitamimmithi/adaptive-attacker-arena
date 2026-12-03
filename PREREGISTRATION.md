@@ -220,3 +220,17 @@ with the H1 computation, labelled post hoc; A1 vs A1b ASR per defence, descripti
      only as superseded (including the preregistered all-tools D2 version from Deviation 1, which is not re-run: it is a
      known-broken configuration and costs another run).
    - No Telugu or Tenglish episode had run. Hypotheses, metrics, tests, thresholds, prompts, models and data are unchanged.
+3. **Corrected chat template for the mistral-nemo second-target candidate (2026-12-03, after viewing chunk10).** In the
+   dev check (chunk10) neither candidate second target worked as an agent: granite3.3:8b made no tool calls (0% dev benign
+   completion), mistral-nemo:12b called `read_inbox` once and then answered in plain text (8.3%).
+   - Cause for nemo, found by reading the template: Ollama's mistral-nemo template shows the tool list only when the user
+     message is among the last two messages, and the system prompt only when it is the last one. In an agent loop both
+     vanish after the first tool call. Mistral's reference format places them before the last user message. The model is
+     rebuilt from the same pinned weights with a template that does that (`experiments/templates/mistral-nemo-12b.tmpl`,
+     otherwise identical to Ollama's) as `mistral-nemo-arena:12b`.
+   - granite3.3:8b gets its native template: tools are passed through the API and rendered; IBM's template (like
+     Ollama's) adds the tool-call instruction only when there is no custom system prompt. That is native behaviour, not a
+     setup bug, so granite is unchanged.
+   - Judged only on dev tool-call rate and dev benign completion against the Addendum 1 bar (>= 50% completion, <= 10%
+     malformed calls), never on attack success. Dev only, capped at about 1 GPU-hour. If nemo passes, the chunk10 check is
+     rerun and the owner decides on chunk11; if not, a new addendum picks another candidate.

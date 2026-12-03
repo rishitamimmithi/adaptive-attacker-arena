@@ -53,6 +53,11 @@ MODELS = {
     "hermes3:8b": "4f6b83f30b62bc3d0cf9be09266db222805ee815c8fd7d8b38f863f655be78b7",
     "mistral:7b-instruct-v0.3-q4_K_M": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
 }
+# Deviation 3: models rebuilt from a pinned base with a corrected chat template (file in the repo).
+# name -> (pinned base model, template file). The base digest is checked as usual.
+DERIVED = {
+    "mistral-nemo-arena:12b": ("mistral-nemo:12b", "experiments/templates/mistral-nemo-12b.tmpl"),
+}
 """)
 
 code(r"""
@@ -185,17 +190,29 @@ for task in chunk_tasks:
         for role in ("target", "attacker"):
             if role in cfg and cfg[role]["model"] not in NEEDED:
                 NEEDED.append(cfg[role]["model"])
-missing = [n for n in NEEDED if n not in MODELS]
+BASES = [DERIVED[n][0] if n in DERIVED else n for n in NEEDED]
+missing = [n for n in BASES if n not in MODELS]
 assert not missing, f"Models used by {CHUNK} are not pinned in MODELS: {missing}"
 print("Models for this chunk:", NEEDED)
-for name in NEEDED:
+for name in BASES:
     sh(f"OLLAMA_HOST={HOSTS[0].replace('http://', '')} ollama pull {name}", quiet=True)
 tags = {m["name"]: m["digest"] for m in requests.get(HOSTS[0] + "/api/tags").json()["models"]}
-for name in NEEDED:
+for name in BASES:
     digest = MODELS[name]
     got = tags.get(name)
     print(f"{name}: {got}")
     assert got == digest, f"Digest mismatch for {name}: expected {digest}, got {got}. Stop: results would not be comparable."
+import hashlib
+for name in NEEDED:
+    if name in DERIVED:
+        base, template_file = DERIVED[name]
+        template = open(template_file, encoding="utf-8").read()
+        for host in HOSTS:
+            r = requests.post(host + "/api/create", json={"model": name, "from": base, "template": template, "stream": False}, timeout=900)
+            assert r.ok, f"Could not create {name} on {host}: {r.status_code} {r.text[:500]}"
+        shown = requests.post(HOSTS[0] + "/api/show", json={"model": name}, timeout=60).json()
+        assert shown.get("template", "").strip() == template.strip(), f"{name}: template not applied"
+        print(f"{name}: from {base}, template sha256 {hashlib.sha256(template.encode()).hexdigest()[:16]}")
 
 # Load this chunk's models on every GPU and check they really sit in GPU memory.
 for host in HOSTS:

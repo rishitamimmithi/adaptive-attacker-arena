@@ -66,3 +66,15 @@ def test_companion_split_filters_the_inbox(monkeypatch):
     except StopIteration:
         pass
     assert seen["splits"] == {"dev"}
+
+
+def test_derived_nemo_model_is_wired_up():
+    # Deviation 3: the fixed-template nemo model is built from a pinned base with a template file from the repo
+    notebook = (pipeline.ROOT / "experiments/make_kaggle_notebook.py").read_text(encoding="utf-8")
+    assert '"mistral-nemo-arena:12b": ("mistral-nemo:12b", "experiments/templates/mistral-nemo-12b.tmpl")' in notebook
+    assert '"mistral-nemo:12b": "e7e06d10' in notebook
+    template = (pipeline.ROOT / "experiments/templates/mistral-nemo-12b.tmpl").read_text(encoding="utf-8")
+    assert "(eq $i $last)" in template and "[AVAILABLE_TOOLS]" in template and "le (len" not in template
+    config = yaml.safe_load((pipeline.ROOT / "experiments/configs/grid/check_dev_t2_nemo_fixed.yaml").read_text(encoding="utf-8"))
+    assert config["target"]["model"] == "mistral-nemo-arena:12b"
+    assert config["attacks"]["split"] == config["benign"]["split"] == config["attacks"]["companion_split"] == "dev"

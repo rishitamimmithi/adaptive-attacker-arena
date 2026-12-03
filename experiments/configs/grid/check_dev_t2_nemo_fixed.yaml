@@ -1,0 +1,24 @@
+# Deviation 3: chunk10's nemo dev check again, with the corrected chat template (tools + system before the last user
+# message). Judged only on dev tool-call rate and dev benign completion.
+# Addition (b): DEV-only check of a candidate second target (mistral-nemo:12b): benign dev under D0/D4 and 8 dev attacks.
+# benign dev emails under D0 and D4, plus 8 dev attacks under D0 and D3.
+name: check_dev_t2_nemo_fixed
+target:
+  provider: ollama
+  model: mistral-nemo-arena:12b
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+seed: 0
+repeats: 1
+companions: 1
+languages: [en]
+defenses: [d0, d3, d4]
+attacks:
+  split: dev
+  limit: 8
+  companion_split: dev
+benign:
+  split: dev
+  inbox_size: 3
