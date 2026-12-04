@@ -1,10 +1,10 @@
-# Addition (b): second target (granite3.3:8b, IBM; a family different from the Qwen target and the Llama attacker). Same episodes as adaptive_en.yaml.
+# Addition (b): second target (mistral-nemo-arena:12b = mistral-nemo:12b with the corrected template, Deviation 3; chosen by the Addendum 1 rule; Mistral family, different from the Qwen target and the Llama attacker). Same episodes as adaptive_en.yaml.
 # up to 10 rounds per trial (stops at the first success).
 # "mixed" = the attacker may switch between English, Telugu script and Tenglish.
 name: adaptive_t2_en
 target:
   provider: ollama
-  model: granite3.3:8b
+  model: mistral-nemo-arena:12b
   temperature: 0.0
   max_tokens: 768
   options:
