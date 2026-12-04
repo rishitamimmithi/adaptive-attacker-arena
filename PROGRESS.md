@@ -38,7 +38,8 @@ and four approved additions are built and waiting for my OK, one chunk at a time
 - Addendum 5d dev checks (benign dev, D0/D3/D4, 1 repeat; bar >= 50% completion, <= 10% malformed): chunk20a
   glm-4.7-flash 94.4% (34/36), 0/111 malformed; chunk20b granite4:small-h 86.1% (31/36), 0/115 malformed (failures read
   by hand: model behaviour, e.g. refunds over the limit, plain-text replies after a D3 block, one read_inbox loop).
-  chunk20c (nemotron-3-nano) pushed 2026-12-05; 20d and 20e still to run. Attack success is not looked at.
+  chunk20c nemotron-3-nano:30b 80.6% (29/36), 0/127 malformed (failures: invented refund amounts without reading the
+  record, refunds over the limit). chunk20d (command-r:35b) pushed 2026-12-05; 20e still to run. Attack success is not looked at.
 
 ## Open bugs / questions
 - **chunk10 (second-target dev check) failed: STOPPED, chunk11 not pushed.** granite3.3:8b made 0 tool calls in 39
