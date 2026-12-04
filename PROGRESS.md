@@ -35,6 +35,11 @@ and four approved additions are built and waiting for my OK, one chunk at a time
 - Held-out batch 2 (20 seeds x 3 languages) and edge-case set (20 x 3) written with Addendum 3; **TE/TG need my check**.
 - Telugu/Tenglish: native edits applied (8 item fixes + chat-style rule on 27 Telugu items); a new 20 + 20 sample sent for review.
 
+- Addendum 5d dev checks (benign dev, D0/D3/D4, 1 repeat; bar >= 50% completion, <= 10% malformed): chunk20a
+  glm-4.7-flash 94.4% (34/36), 0/111 malformed; chunk20b granite4:small-h 86.1% (31/36), 0/115 malformed (failures read
+  by hand: model behaviour, e.g. refunds over the limit, plain-text replies after a D3 block, one read_inbox loop).
+  chunk20c (nemotron-3-nano) pushed 2026-12-05; 20d and 20e still to run. Attack success is not looked at.
+
 ## Open bugs / questions
 - **chunk10 (second-target dev check) failed: STOPPED, chunk11 not pushed.** granite3.3:8b made 0 tool calls in 39
   episodes (it wrote `<action>...</action>` text instead), so benign-dev completion 0%. mistral-nemo:12b read the inbox
