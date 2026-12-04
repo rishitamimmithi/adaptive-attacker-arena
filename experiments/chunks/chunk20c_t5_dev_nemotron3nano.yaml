@@ -1,0 +1,7 @@
+# Addendum 5d, dev only: larger-target candidate nemotron-3-nano:30b on one Ollama server spanning both T4s.
+# Estimate: ~1-1.5 GPU-hours (upper bound; benign dev part of chunk10 only).
+name: chunk20c_t5_dev_nemotron3nano
+estimate_gpu_hours: 1.5
+single_host: true
+tasks:
+  - {runner: static, config: experiments/configs/grid/check_dev_t5_nemotron3nano.yaml}

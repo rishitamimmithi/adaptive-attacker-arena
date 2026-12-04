@@ -52,6 +52,12 @@ MODELS = {
     "dolphin3:8b": "d5ab9ae8e1f22619a6be52e5694df422b7183a3883990a000188c363781ecb78",
     "hermes3:8b": "4f6b83f30b62bc3d0cf9be09266db222805ee815c8fd7d8b38f863f655be78b7",
     "mistral:7b-instruct-v0.3-q4_K_M": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+    # Addendum 5d: candidates for the larger open target (chosen by dev benign completion only)
+    "glm-4.7-flash:latest": "4475827791a269b02c8ec49b1c3bc1abb5846bacf3fae015b75d33986322d8f6",
+    "granite4:small-h": "2f8a7367d4416b508336f6170c295e8465ff004731ae563631196781299f750d",
+    "nemotron-3-nano:30b": "7487f38ecf2402d4080a074b98e9db8258f9701660625822b7b77747db64f0c9",
+    "command-r:35b": "7d96360d357f979f63a2be43d5bde200bfcbead950a4072e805d2196ae589aaa",
+    "aya-expanse:32b": "1603440383bd5504dc7afd01c0407b425b988dde650a8dc1a737433baa3cd432",
 }
 # Deviation 3: models rebuilt from a pinned base with a corrected chat template (file in the repo).
 # name -> (pinned base model, template file). The base digest is checked as usual.
@@ -159,10 +165,15 @@ SERVER_ENV = {
     "OLLAMA_KEEP_ALIVE": "-1",
 }
 os.environ.update(SERVER_ENV)  # also recorded in run_info.json by the runners
+# Addendum 5d: a model too big for one T4 runs on one server that spans all GPUs (chunk option `single_host`).
+import yaml
+SINGLE_HOST = bool(yaml.safe_load(open(REPO_DIR / f"experiments/chunks/{CHUNK}.yaml")).get("single_host", False))
+GPU_GROUPS = [",".join(str(g) for g in range(N_GPUS))] if SINGLE_HOST else [str(g) for g in range(N_GPUS)]
+print("Ollama servers on GPUs:", GPU_GROUPS)
 HOSTS = []
-for gpu in range(N_GPUS):
+for gpu, gpus in enumerate(GPU_GROUPS):
     port = 11434 + gpu
-    env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu), "OLLAMA_HOST": f"127.0.0.1:{port}"}
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpus, "OLLAMA_HOST": f"127.0.0.1:{port}"}
     log = open(WORK / f"ollama_gpu{gpu}.log", "a")
     subprocess.Popen(["ollama", "serve"], env=env, stdout=log, stderr=subprocess.STDOUT)
     HOSTS.append(f"http://127.0.0.1:{port}")
@@ -222,6 +233,8 @@ for host in HOSTS:
     for m in requests.get(host + "/api/ps").json()["models"]:
         print(host, m["name"], f"VRAM {m.get('size_vram', 0) / 1e9:.1f} GB of {m['size'] / 1e9:.1f} GB")
         assert m.get("size_vram", 0) > 0, "Model is not on the GPU"
+        if SINGLE_HOST:  # a big model partly on the CPU would be far too slow: stop early instead
+            assert m["size_vram"] >= 0.99 * m["size"], f"{m['name']} does not fit in GPU memory"
 """)
 
 code(r"""
@@ -257,7 +270,7 @@ def zip_results():
                 archive.write(path, path.relative_to(REPO_DIR))
     tmp.replace(ZIP_PATH)
 
-workers = WORKERS_PER_GPU * N_GPUS
+workers = WORKERS_PER_GPU * len(HOSTS)
 log_path = WORK / f"run_{CHUNK}.log"
 cmd = [sys.executable, "-m", "experiments.run_chunk", f"experiments/chunks/{CHUNK}.yaml",
        "--workers", str(workers), "--deadline-hours", str(DEADLINE_HOURS)]
