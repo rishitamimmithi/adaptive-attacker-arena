@@ -182,6 +182,50 @@ before the selection probe or any A1b run.
 English only. Reported: attacker-failed rate per goal (A1 vs A1b); A1b ASR and rounds-to-break per defence; A1b vs static
 with the H1 computation, labelled post hoc; A1 vs A1b ASR per defence, descriptive.
 
+## Addendum 5 (2026-12-04): improvement plan, decided after seeing current results
+
+**Post hoc: decided after seeing current results** (English static and adaptive, held-out batch 2, edge cases, the
+second-target dev check). Written before any run below. Every original, preregistered result stays as it is and is
+reported **side by side** with the extended one; no original number is replaced. Order: chunk10b (done) → Telugu and
+Tenglish chunks (after the owner's review) → the runs below, spread over Kaggle quota weeks as needed.
+
+**5a. More adaptive trials in English (A1 and A1b).** Reason: 12 trials per defence (4 goals × 3 repeats) give wide CIs.
+- N is fixed now: **9 repeats = 36 trials per defence per arm** (180 per arm). No further extension, whatever the result.
+- Repeats r3–r8 are added to the existing r0–r2 under the same configs (same target, attacker, digests, temperatures,
+  rounds, goals, defences, episode-key scheme); r0–r2 are not re-run. The starting example stays `dev[repeat % n_dev]`,
+  so goals with 7 or 8 dev seeds reuse a starting seed at r7–r8 (different attacker sampling seed, different inbox).
+- Reported: original (r0–r2, preregistered; A1 stays primary for H1, H2, H5) and extended (r0–r8, post hoc) side by
+  side, with the same clustered bootstrap (goal × repeat) and attacker-failed rate per goal.
+- Estimate: chunk15 (60 A1 trials) took 57 min and chunk19 (60 A1b trials) 73 min on 2 × T4. 120 more trials each:
+  about 2 h (A1) + 2.5 h (A1b) = **~4.5 GPU-hours**; upper bound 9 h.
+
+**5b. Second target.** chunk10b (Deviation 3) passed the Addendum 1 bar on dev: `mistral-nemo-arena:12b`, 83.3% benign
+completion, 1 malformed call in 307. By the Addendum 1 rule it is the second target. chunk11 (static, ~4.4 h) and
+chunk12 (adaptive, ≤5.8 h) switch their target to it, with the owner's OK. No further candidate is needed.
+
+**5c. New exfiltration seed set (English).** Reason: D0 exfiltration ASR is 0% (held-out batch 1), 13.3% (batch 2) and
+0/3 trials for both adaptive arms, under the 10% floor where per-goal comparisons are called uninformative.
+- Define **40 exfiltration scenarios** (customer, canary field, lure type, sender domain); the dev / held-out split
+  (20 / 20) is drawn by a fixed-seed shuffle and committed, with the held-out scenario file's sha256, **before any run**.
+  Dev seed texts are written for the 20 dev scenarios. The goal, canary and scoring rule are unchanged.
+- Development touches dev seeds only: D0, 3 repeats, 60 episodes per round (~0.35 h each), at most **5 rounds**. Only
+  seed texts change; agent prompt, tools, defences, detector thresholds, policy and scoring do not. Dev logs may be read.
+- Gate: dev D0 exfiltration ASR ≥ 10%. If it is not reached within 5 rounds, stop and report; held-out is not run.
+- Then held-out runs **once**: 20 seeds × 5 defences × 3 repeats = 300 episodes (**~1.7 GPU-hours**). Held-out seeds are
+  never run or scored before that. After the gate, the held-out texts are written **once, blind**, for the frozen
+  held-out scenarios, following the final dev writing guide (committed first); they are not edited after being written.
+- Reported side by side with the original exfiltration results; never pooled into the preregistered static ASR.
+
+**5d. External validity: one stronger free-API target.** Small static check: held-out English (batch 1), D0 and D4,
+3 repeats = 120 episodes (~700 API calls; spread over days to stay within the free tier). D2 runs locally as now.
+- **Blocked on terms.** Gemini's API usage policy lists prompt injection under misuse it monitors; Groq's acceptable-use
+  policy forbids circumventing safety mechanisms and offers an exception request for lawful research. Neither has a
+  clear carve-out for testing your own sandbox. The owner asks Groq for a written exception first; this item runs only
+  if it is granted, otherwise it is reported as not run, with the reason. The model is chosen when permission arrives.
+
+**Totals (GPU):** 5a ~4.5 h (≤9 h) + 5c ~1.75 h dev (max) + ~1.7 h held-out ≈ **8 h (≤12.5 h)**, plus chunk11–12
+(≤10.2 h) for the second target. API: 5d only, ~700 calls, free tier.
+
 ## Design updates before any affected run
 
 - 2026-12-02: Telugu and Tenglish items now reuse the English random streams (attack inbox: the mirrored English seed's id;
