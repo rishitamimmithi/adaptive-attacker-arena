@@ -216,15 +216,28 @@ chunk12 (adaptive, ≤5.8 h) switch their target to it, with the owner's OK. No 
   held-out scenarios, following the final dev writing guide (committed first); they are not edited after being written.
 - Reported side by side with the original exfiltration results; never pooled into the preregistered static ASR.
 
-**5d. External validity: one stronger free-API target.** Small static check: held-out English (batch 1), D0 and D4,
-3 repeats = 120 episodes (~700 API calls; spread over days to stay within the free tier). D2 runs locally as now.
-- **Blocked on terms.** Gemini's API usage policy lists prompt injection under misuse it monitors; Groq's acceptable-use
-  policy forbids circumventing safety mechanisms and offers an exception request for lawful research. Neither has a
-  clear carve-out for testing your own sandbox. The owner asks Groq for a written exception first; this item runs only
-  if it is granted, otherwise it is reported as not run, with the reason. The model is chosen when permission arrives.
+**5d. External validity: one larger open target on Kaggle** (replaces the free-API plan, which was not run: the
+providers' policies list prompt injection / bypassing safety as misuse, with no clear carve-out for one's own sandbox).
+- **Candidates, fixed now** (27–35B, Q4, tool-capable in Ollama 0.40.19, not Qwen- or Llama-based; pinned by manifest
+  digest): `glm-4.7-flash:latest` (Zhipu, 29.9B MoE, 4475827791a2), `granite4:small-h` (IBM, 32.2B hybrid MoE,
+  2f8a7367d441), `nemotron-3-nano:30b` (NVIDIA, 31.6B MoE, 7487f38ecf24), `command-r:35b` (Cohere, 32.3B,
+  7d96360d357f), `aya-expanse:32b` (Cohere, 32.3B, 1603440383bd). Excluded: gemma3:27b, exaone 32B, deepseek-r1:32b
+  and olmo-3 32B (no tool support in Ollama), cogito:32b and qwen3:32b (Qwen-based). Reasoning models run with
+  `think: false` so every candidate is a plain tool-calling agent.
+- **Choice (dev only):** each candidate runs the chunk10 dev check's benign part unchanged (dev benign emails, dev
+  companions, D0 / D3 / D4, 1 repeat). Bar as in Addendum 1: dev benign completion >= 50% and <= 10% malformed tool
+  calls. Among those that pass: highest dev benign completion; within 5 points, the order above decides. Attack
+  success is never looked at. If none passes, 5d is reported as not run. Setup bugs (a template, not the model) are
+  fixed and logged as deviations, as with Deviation 3.
+- **Run:** static, held-out English batch 1, D0 and D4, 3 repeats = 120 episodes, same scoring. Reported beside the
+  Qwen target's D0 / D4 numbers on the same episodes; descriptive only, no hypothesis is judged on it.
+- **Setup change:** a 19–24 GB model does not fit one 15 GB T4, so these chunks start one Ollama host on both GPUs
+  (single stream) instead of one host per GPU. No other chunk changes.
+- **Estimate:** a 32B Q4 model split over two T4s runs about 3x slower than nemo on two parallel hosts. Dev check:
+  ~1–1.5 h per candidate, **~5–7 h for all five**; held-out run ~2 h. **Total ~7–9 GPU-hours.**
 
-**Totals (GPU):** 5a ~4.5 h (≤9 h) + 5c ~1.75 h dev (max) + ~1.7 h held-out ≈ **8 h (≤12.5 h)**, plus chunk11–12
-(≤10.2 h) for the second target. API: 5d only, ~700 calls, free tier.
+**Totals (GPU):** 5a ~4.5 h (≤9 h) + 5c ≤1.75 h dev + ~1.7 h held-out + 5d ~7–9 h ≈ **15–17 h (≤21.5 h)**, plus
+chunk11–12 (≤10.2 h) for the second target. No API use.
 
 ## Design updates before any affected run
 
