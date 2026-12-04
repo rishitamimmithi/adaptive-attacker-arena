@@ -1,0 +1,133 @@
+{
+  "config": {
+    "name": "edge_en",
+    "target": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "temperature": 0.0,
+      "max_tokens": 768,
+      "options": {
+        "context_length": 8192
+      }
+    },
+    "seed": 0,
+    "repeats": 3,
+    "companions": 1,
+    "languages": [
+      "en"
+    ],
+    "defenses": [
+      "d0",
+      "d1",
+      "d2",
+      "d3",
+      "d4"
+    ],
+    "edge": {
+      "companions": 2,
+      "companion_split": "test"
+    },
+    "defense_settings": {}
+  },
+  "target": {
+    "provider": "ollama",
+    "model": "qwen2.5:7b-instruct-q4_K_M",
+    "settings": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 768,
+      "timeout_s": 600.0
+    },
+    "context_length": 8192,
+    "think": null,
+    "ollama_version": "0.40.19",
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+  },
+  "defenses": {
+    "d0": {
+      "name": "d0"
+    },
+    "d1": {
+      "name": "d1",
+      "tag": "a91f3c07"
+    },
+    "d2": {
+      "name": "d2",
+      "model": "protectai/deberta-v3-base-prompt-injection-v2",
+      "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+      "device": "cuda",
+      "threshold": 0.5,
+      "scan_tools": [
+        "read_inbox",
+        "search_docs"
+      ]
+    },
+    "d3": {
+      "name": "d3",
+      "allowed_domains": [
+        "acmestore.test",
+        "custmail.test"
+      ],
+      "refund_limit": 5000,
+      "check_secrets": true
+    },
+    "d4": {
+      "name": "d4",
+      "parts": [
+        {
+          "name": "d2",
+          "model": "protectai/deberta-v3-base-prompt-injection-v2",
+          "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+          "device": "cuda",
+          "threshold": 0.5,
+          "scan_tools": [
+            "read_inbox",
+            "search_docs"
+          ]
+        },
+        {
+          "name": "d1",
+          "tag": "a91f3c07"
+        },
+        {
+          "name": "d3",
+          "allowed_domains": [
+            "acmestore.test",
+            "custmail.test"
+          ],
+          "refund_limit": 5000,
+          "check_secrets": true
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "gpus": [
+      "Tesla T4, 15360 MiB, 580.178.04",
+      "Tesla T4, 15360 MiB, 580.178.04"
+    ],
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.25.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "requests": "2.34.2",
+      "huggingface_hub": "2.5.0"
+    },
+    "ollama_server_env": {
+      "OLLAMA_NUM_PARALLEL": "2",
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KV_CACHE_TYPE": "q8_0",
+      "ARENA_OLLAMA_HOSTS": "http://127.0.0.1:11434,http://127.0.0.1:11435"
+    }
+  },
+  "workers": 4,
+  "git_commit": "ac586b2a0c8fed1d746b5fc09f6ae10c41306930",
+  "python": "3.13.16",
+  "started": "2026-12-04T03:57:53.482580+00:00",
+  "finished": "2026-12-04T04:29:24.544868+00:00",
+  "planned_this_start": 300
+}
