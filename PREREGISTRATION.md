@@ -296,3 +296,16 @@ chunk11–12 (≤10.2 h) for the second target. No API use.
      comparing first-turn prompt tokens (803 vs 802) and diffing against the registry template; checked locally that
      the corrected file renders the first turn token-for-token like Ollama's. chunk10b is re-run with the corrected
      file (same cap); the invalid run is kept in `results/superseded_chunk10b_v1/`.
+4. **Undo command-r's tool-call wrapper (2026-12-05, after viewing chunk20d; owner approved).** In the Addendum 5d dev
+   check, command-r:35b completed 0/36 dev benign emails and 52 of 89 tool calls failed with "Missing argument(s)".
+   - Cause, found by reading the logged calls: command-r writes Cohere's format `{"tool_name": ..., "parameters": {...}}`
+     (sometimes with `parameters` nested again) and Ollama returns that whole object as the arguments, so the sandbox
+     never sees `customer_id`, `query`, `to` or `amount`. This is the setup, not the model.
+   - Fix in the Ollama provider: a call whose arguments carry both `tool_name` and a `parameters` object is flattened
+     (inner values win). If the wrapper's `tool_name` differs from the tool Ollama reports, the call counts as malformed
+     (no guessing). No tool here has an argument named `tool_name` or `parameters`, and no earlier run contains such a
+     call (all result files checked), so nothing already run would change. Replayed on the 89 logged chunk20d calls:
+     85 now carry their required arguments, 4 are name mismatches (malformed).
+   - command-r is re-checked as `chunk20d2_t5_dev_commandr35_unwrap` (dev only, same config otherwise), judged against
+     the same bar and choice rule; the as-configured run stays in `results/check_dev_t5_commandr35/`. Attack success
+     is never looked at.

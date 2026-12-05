@@ -1,0 +1,6 @@
+# Addendum 5d + Deviation 4, dev only: command-r:35b with the Cohere tool-call wrapper undone (chunk20d took ~0.5 h).
+name: chunk20d2_t5_dev_commandr35_unwrap
+estimate_gpu_hours: 1.5
+single_host: true
+tasks:
+  - {runner: static, config: experiments/configs/grid/check_dev_t5_commandr35_unwrap.yaml}

@@ -402,3 +402,10 @@ runs D0 + D4 so later rounds with failure feedback are covered, which is where r
 
 **2026-12-02/03: tg-edge-16 and tg-edge-18 spelling.** Briefly changed "Rani" to "Raani", then reverted on the owner's
 call: "rani" is the common Tenglish spelling. Both items are back to the original wording.
+
+**2026-12-05: command-r tool-call wrapper (Deviation 4).** chunk20d gave 0/36 because Ollama returned command-r's
+Cohere-style `{tool_name, parameters}` object as the arguments. Choice: undo the wrapper in the Ollama provider and rerun
+the dev check (owner's call). Alternatives: report command-r as failing as configured (cheaper; a fix cannot change the
+5d choice, since command-r would need 100% to beat glm-4.7-flash), or trust the wrapper's inner `tool_name` when it
+disagrees with Ollama's (rejected: guessing; those 4 calls count as malformed instead). Why: the preregistration says
+setup bugs are fixed, so every candidate gets a fair test.

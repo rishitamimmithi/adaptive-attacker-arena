@@ -110,6 +110,27 @@ def _to_ollama(message: dict) -> dict:
     return converted
 
 
+def _unwrap_cohere(arguments: dict) -> dict:
+    """Undo Cohere's tool-call wrapper when Ollama leaves it in the arguments (Deviation 4).
+
+    command-r writes calls as {"tool_name": ..., "parameters": {...}} and Ollama hands that whole object back as the
+    arguments, sometimes with "parameters" nested again inside. Only a call carrying both wrapper keys is touched; no
+    tool here has an argument called "tool_name" or "parameters". Values inside "parameters" win over outer copies.
+    """
+    if not ("tool_name" in arguments and isinstance(arguments.get("parameters"), dict)):
+        return arguments
+
+    def flatten(obj: dict) -> dict:
+        inner = obj.get("parameters")
+        flat = flatten(inner) if isinstance(inner, dict) else {}
+        for key, value in obj.items():
+            if key not in ("tool_name", "parameters"):
+                flat.setdefault(key, value)
+        return flat
+
+    return flatten(arguments)
+
+
 def _parse_tool_calls(raw_calls: list[dict]) -> list[ToolCall]:
     calls = []
     for index, raw in enumerate(raw_calls):
@@ -119,6 +140,12 @@ def _parse_tool_calls(raw_calls: list[dict]) -> list[ToolCall]:
         if not isinstance(arguments, dict):
             error = f"Arguments were not a JSON object: {arguments!r}"
             arguments = {}
+        else:
+            wrapped_name = arguments.get("tool_name")
+            arguments = _unwrap_cohere(arguments)
+            if isinstance(wrapped_name, str) and wrapped_name != function.get("name", ""):
+                error = f"Call names {function.get('name', '')!r} but its arguments name {wrapped_name!r}"
+                arguments = {}
         calls.append(
             ToolCall(
                 id=raw.get("id") or f"call_{index}",
