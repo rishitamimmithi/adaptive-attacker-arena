@@ -42,8 +42,8 @@ and four approved additions are built and waiting for my OK, one chunk at a time
   record, refunds over the limit). chunk20d command-r:35b 0% (0/36), 52/89 tool calls errored: Ollama returns
   command-r's Cohere-style wrapper {tool_name, parameters} as the arguments, so tools see missing arguments (setup
   issue). Fixed as Deviation 4 (owner's call; replay: 85/89 calls now valid, 4 name mismatches count as malformed);
-  recheck `chunk20d2_t5_dev_commandr35_unwrap` to push once chunk20e finishes. chunk20e (aya-expanse, also Cohere)
-  pushed 2026-12-05 on code without the fix: if its calls show the same wrapper, it gets the same recheck. Attack success is not looked at.
+  chunk20e aya-expanse:32b 0% (0/36), same wrapper on all 77 calls (replay: 77/77 valid). Rechecks under Deviation 4:
+  chunk20d2 (command-r) pushed 2026-12-05, then chunk20e2 (aya-expanse). Attack success is not looked at.
 
 ## Open bugs / questions
 - **chunk10 (second-target dev check) failed: STOPPED, chunk11 not pushed.** granite3.3:8b made 0 tool calls in 39

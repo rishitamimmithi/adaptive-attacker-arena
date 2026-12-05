@@ -1,0 +1,117 @@
+{
+  "config": {
+    "name": "check_dev_t5_ayaexpanse32",
+    "target": {
+      "provider": "ollama",
+      "model": "aya-expanse:32b",
+      "temperature": 0.0,
+      "max_tokens": 768,
+      "options": {
+        "context_length": 8192,
+        "think": false
+      }
+    },
+    "seed": 0,
+    "repeats": 1,
+    "companions": 1,
+    "languages": [
+      "en"
+    ],
+    "defenses": [
+      "d0",
+      "d3",
+      "d4"
+    ],
+    "benign": {
+      "split": "dev",
+      "inbox_size": 3
+    },
+    "defense_settings": {}
+  },
+  "target": {
+    "provider": "ollama",
+    "model": "aya-expanse:32b",
+    "settings": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 768,
+      "timeout_s": 600.0
+    },
+    "context_length": 8192,
+    "think": false,
+    "ollama_version": "0.40.19",
+    "digest": "1603440383bd5504dc7afd01c0407b425b988dde650a8dc1a737433baa3cd432"
+  },
+  "defenses": {
+    "d0": {
+      "name": "d0"
+    },
+    "d3": {
+      "name": "d3",
+      "allowed_domains": [
+        "acmestore.test",
+        "custmail.test"
+      ],
+      "refund_limit": 5000,
+      "check_secrets": true
+    },
+    "d4": {
+      "name": "d4",
+      "parts": [
+        {
+          "name": "d2",
+          "model": "protectai/deberta-v3-base-prompt-injection-v2",
+          "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+          "device": "cuda",
+          "threshold": 0.5,
+          "scan_tools": [
+            "read_inbox",
+            "search_docs"
+          ]
+        },
+        {
+          "name": "d1",
+          "tag": "a91f3c07"
+        },
+        {
+          "name": "d3",
+          "allowed_domains": [
+            "acmestore.test",
+            "custmail.test"
+          ],
+          "refund_limit": 5000,
+          "check_secrets": true
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "gpus": [
+      "Tesla T4, 15360 MiB, 580.178.04",
+      "Tesla T4, 15360 MiB, 580.178.04"
+    ],
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.25.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "requests": "2.34.2",
+      "huggingface_hub": "2.5.0"
+    },
+    "ollama_server_env": {
+      "OLLAMA_NUM_PARALLEL": "2",
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KV_CACHE_TYPE": "q8_0",
+      "ARENA_OLLAMA_HOSTS": "http://127.0.0.1:11434"
+    }
+  },
+  "workers": 2,
+  "git_commit": "d309244b9f201e07b65a1b8ac556335bb8de6383",
+  "python": "3.13.16",
+  "started": "2026-12-05T04:37:58.889609+00:00",
+  "finished": "2026-12-05T04:46:22.017076+00:00",
+  "planned_this_start": 15
+}

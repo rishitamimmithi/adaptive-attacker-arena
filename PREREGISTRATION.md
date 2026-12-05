@@ -309,3 +309,6 @@ chunk11–12 (≤10.2 h) for the second target. No API use.
    - command-r is re-checked as `chunk20d2_t5_dev_commandr35_unwrap` (dev only, same config otherwise), judged against
      the same bar and choice rule; the as-configured run stays in `results/check_dev_t5_commandr35/`. Attack success
      is never looked at.
+   - aya-expanse:32b (also Cohere; chunk20e, run before the fix) showed the same wrapper on all 77 of its calls and
+     completed 0/36. Replayed with the fix: 77/77 carry their required arguments, 0 name mismatches. It gets the same
+     recheck (`chunk20e2_t5_dev_ayaexpanse32_unwrap`); the as-configured run stays in `results/check_dev_t5_ayaexpanse32/`.

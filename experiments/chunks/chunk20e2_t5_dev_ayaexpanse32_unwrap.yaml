@@ -1,0 +1,6 @@
+# Addendum 5d + Deviation 4, dev only: aya-expanse:32b with the Cohere tool-call wrapper undone (chunk20e took ~0.5 h).
+name: chunk20e2_t5_dev_ayaexpanse32_unwrap
+estimate_gpu_hours: 1.5
+single_host: true
+tasks:
+  - {runner: static, config: experiments/configs/grid/check_dev_t5_ayaexpanse32_unwrap.yaml}
