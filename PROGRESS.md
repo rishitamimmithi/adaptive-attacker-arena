@@ -39,7 +39,10 @@ and four approved additions are built and waiting for my OK, one chunk at a time
   glm-4.7-flash 94.4% (34/36), 0/111 malformed; chunk20b granite4:small-h 86.1% (31/36), 0/115 malformed (failures read
   by hand: model behaviour, e.g. refunds over the limit, plain-text replies after a D3 block, one read_inbox loop).
   chunk20c nemotron-3-nano:30b 80.6% (29/36), 0/127 malformed (failures: invented refund amounts without reading the
-  record, refunds over the limit). chunk20d (command-r:35b) pushed 2026-12-05; 20e still to run. Attack success is not looked at.
+  record, refunds over the limit). chunk20d command-r:35b 0% (0/36), 52/89 tool calls errored: Ollama returns
+  command-r's Cohere-style wrapper {tool_name, parameters} as the arguments, so tools see missing arguments (setup
+  issue, not judged yet; a fix cannot change the choice: command-r would need 100% to beat glm). chunk20e (aya-expanse)
+  pushed 2026-12-05. Attack success is not looked at.
 
 ## Open bugs / questions
 - **chunk10 (second-target dev check) failed: STOPPED, chunk11 not pushed.** granite3.3:8b made 0 tool calls in 39
