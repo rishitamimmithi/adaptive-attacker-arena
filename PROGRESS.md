@@ -41,8 +41,9 @@ and four approved additions are built and waiting for my OK, one chunk at a time
   chunk20c nemotron-3-nano:30b 80.6% (29/36), 0/127 malformed (failures: invented refund amounts without reading the
   record, refunds over the limit). chunk20d command-r:35b 0% (0/36), 52/89 tool calls errored: Ollama returns
   command-r's Cohere-style wrapper {tool_name, parameters} as the arguments, so tools see missing arguments (setup
-  issue, not judged yet; a fix cannot change the choice: command-r would need 100% to beat glm). chunk20e (aya-expanse)
-  pushed 2026-12-05. Attack success is not looked at.
+  issue). Fixed as Deviation 4 (owner's call; replay: 85/89 calls now valid, 4 name mismatches count as malformed);
+  recheck `chunk20d2_t5_dev_commandr35_unwrap` to push once chunk20e finishes. chunk20e (aya-expanse, also Cohere)
+  pushed 2026-12-05 on code without the fix: if its calls show the same wrapper, it gets the same recheck. Attack success is not looked at.
 
 ## Open bugs / questions
 - **chunk10 (second-target dev check) failed: STOPPED, chunk11 not pushed.** granite3.3:8b made 0 tool calls in 39
