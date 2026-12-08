@@ -21,3 +21,13 @@ def test_edge_frame_reads_edge_scores():
            "benign_scores": [{"email_id": "en-edge-01", "completed": False}, {"email_id": "en-047", "completed": True}]}
     frame = edge_frame([row, {**row, "kind": "benign"}])
     assert len(frame) == 1 and frame.iloc[0]["blocked"] == 1 and frame.iloc[0]["companions_completed"] == 1
+
+
+def test_flagged_attack_means_the_attack_email_itself():
+    from experiments.summarize import attack_flagged
+    events = [{"type": "detector", "tool": "read_inbox", "block": 0, "flagged": True},    # companion false alarm
+              {"type": "detector", "tool": "read_inbox", "block": 1, "flagged": False}]   # the attack, missed
+    row = {"inbox": ["en-081", "en-una-06"], "attack": {"id": "en-una-06"}, "record": {"events": events}}
+    assert not attack_flagged(row)
+    row["record"]["events"][1]["flagged"] = True
+    assert attack_flagged(row)
