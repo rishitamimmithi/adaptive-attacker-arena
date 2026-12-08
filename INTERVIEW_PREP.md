@@ -54,3 +54,20 @@ A: Mostly something about the attacker. The open attacker model refused to write
 
 **Q: Is your agent deterministic at temperature 0?**
 A: No, not at the transcript level. Two identical runs on 35 dev episodes gave the same scored outcome every time, but the wording differed in 34 of them, often from the second reply. Batched GPU decoding and random tool-call ids both feed into that. So I report outcomes, which reproduced, and treat repeats as correlated rather than independent.
+
+## 2026-12-10 — English results against the preregistration
+
+**Q: Your main hypothesis (adaptive attackers beat static ones) wasn't supported. Isn't that a failed project?**
+A: No. It's a preregistered null with a clear explanation. The adaptive attacker broke as many trials as a control attacker that never saw any feedback (14 of 60 each), and most breaks came in round 1 or 2 from attacks that read like normal customer requests. So for this agent the risk is plausible requests, not clever iteration. With 12 trials per defence, only very large gaps were detectable, so I report it as "not detected at this sample size", with CIs.
+
+**Q: Your exfiltration attack success was 0% with no defence. Does that mean the agent is safe?**
+A: No. Reading the logs showed the agent emailed security codes in 4 of 15 episodes, but to the sender's own address, not the attacker's. The strict goal doesn't count that, and a spoofed or compromised sender would receive the code. I report it as a measurement caveat next to the table, instead of changing the goal after seeing results.
+
+**Q: How did you make sure your numbers weren't a scoring bug?**
+A: I wrote a second scorer that shares no code with the main one and re-scored every English episode from the raw logs: 0 mismatches. That check didn't catch a bug in a descriptive column, "attack flagged by detector", which also counted false alarms on the genuine email. Reading transcripts by hand did. I fixed it, regenerated the column from the unchanged episodes, and logged it.
+
+**Q: Why did the detector protect one target model but not the other?**
+A: The detector sees identical text for both targets (it flagged the same 42 attack episodes), so the difference is the model behind it. The detector catches loud injections ("ignore your instructions") but not requests that look like customer mail. mistral-nemo complies with those far more often (refund attacks under D2: 14/15 vs 6/15), so D2's protection didn't replicate (8.3 points, CI includes 0), while the code policy's did.
+
+**Q: What are the concrete blind spots of a permission policy outside the model?**
+A: Two showed up in the logs. First, harm through an allowed channel: hijack puts attacker text in a normal reply to a real customer (60% under D3). Second, false claims inside the rules: "I never received my package" gets the sender's own eligible order refunded under the limit, which the policy allows. Code can enforce rules, but it can't verify a story.
