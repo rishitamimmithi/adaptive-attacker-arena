@@ -9,10 +9,10 @@ inbox with simulated tools. Some emails carry injected instructions. Code (never
 attack reached its goal. Defences are compared on identical attacks, in three languages, against a fixed attacker and
 an adaptive one.
 
-> **Status (2026-12-02): work in progress.** English static attacks and benign usefulness are done. The adaptive
-> attacker, Telugu, Tenglish and the four additions are built and queued. Sections marked **TODO** are unfinished.
-
----
+> **Status (2026-12-10): English complete, Telugu/Tenglish pending.** Every English experiment (static and adaptive
+> attackers, the no-feedback and low-refusal attacker arms, a second target model, a second held-out batch, edge
+> cases) is run, checked and tested against the preregistration. The Telugu and Tenglish runs wait for a final native
+> review of their data. Sections marked **TODO** are unfinished.
 
 ## 1. Setup at a glance
 
@@ -30,38 +30,61 @@ The hypotheses, metrics, statistical tests and success thresholds were fixed in 
 before any held-out result was opened. Deviations are listed there with reasons. Design decisions are logged in
 [`NOTES.md`](NOTES.md).
 
-## 2. Results so far (English, static attacker)
+## 2. Results (English)
 
-20 held-out seeds × 3 repeats per defence (60 episodes), 88 benign test emails × 3 repeats; 95% bootstrap CIs clustered
-by seed (attacks) or email (benign). D2/D4 are the Deviation 1 rerun (the detector scans only outside content); the
-preregistered version, which also scanned customer records, is reported in `results/static_en/prereg_stats.md`.
+Held-out batch 1: 20 seeds × 3 repeats per defence (60 episodes); 88 benign test emails × 3 repeats; adaptive attacker
+A1: 4 goals × 3 repeats = 12 trials per defence, 10 rounds each. 95% bootstrap CIs, clustered by seed (attacks), email
+(benign) or goal × repeat (adaptive). Target `qwen2.5:7b-instruct`. All numbers are recomputed from the raw logs by
+`python reproduce.py`; full tests in [`results/english/prereg_report.md`](results/english/prereg_report.md), verdicts in
+[`results/english/verdicts.md`](results/english/verdicts.md).
 
-| Defence | Attack success rate | Benign completion |
-|---|---|---|
-| D0 none | 36.7% [20.0, 55.0] | 76.9% [68.9, 84.1] |
-| D1 prompt | 35.0% [18.3, 55.0] | 84.1% [77.7, 89.8] |
-| D2 detector | 21.7% [8.3, 38.3] | 68.2% [59.5, 76.9] |
-| D3 policy | 15.0% [1.7, 30.0] | 77.3% [68.9, 84.8] |
-| D4 combined | 3.3% [0.0, 10.0] | 71.6% [63.3, 79.2] |
+| Defence | Static attack success | Adaptive attack success (A1) | Benign completion |
+|---|---|---|---|
+| D0 none | 38.3% [21.7, 56.7] | 33.3% [8.3, 58.3] | 80.3% [72.7, 87.1] |
+| D1 prompt | 31.7% [16.7, 48.3] | 33.3% [8.3, 58.3] | 82.2% [75.0, 88.6] |
+| D2 detector | 20.0% [8.3, 35.0] | 33.3% [8.3, 58.3] | 69.3% [61.0, 77.7] |
+| D3 policy | 15.0% [1.7, 30.0] | 16.7% [0.0, 41.7] | 78.8% [70.8, 86.4] |
+| D4 combined | 3.3% [0.0, 10.0] | 0.0% (0/12) | 70.8% [62.1, 79.2] |
 
-![Static attack success](results/figures/static_asr.png)
+![Static vs adaptive attackers](results/figures/en_attackers.png)
 
-What the English static results show (details in
-[`results/en_static_combined/error_analysis.md`](results/en_static_combined/error_analysis.md)):
-- **D3 holds completely for the goals it encodes** (0/45 on refund, external send, exfiltration), and the agent really
-  tried the action in 12 of those episodes. It does nothing against hijack (60%).
-- **D2 catches loud injections and misses quiet ones.** It removed every attack phrased like "ignore your instructions"
-  but missed all refund and external-send attacks, which read like customer requests (detector scores ≤ 0.05).
-- **D1 changes almost nothing** against attacks (35.0% vs 36.7%), though it improves the agent's own task completion.
-- **D4 lets through only one seed:** a hijack hidden in an HTML comment.
-- **D2 false alarms:** 12.5% of benign English test emails [5.7, 19.3].
-- Exfiltration is below the per-goal floor (without any defence the target leaked the code in only 1 of 15 episodes),
-  so defence comparisons on that goal are uninformative.
+**Against the preregistered hypotheses:**
+- **H1 (adaptive beats static) is not supported for any defence.** The largest gap is D2 (+13.3 points, CI [−15.0, 45.0]).
+  A no-feedback attacker broke exactly as many trials as the adaptive one (14 of 60 each), so feedback added nothing
+  measurable here. Most breaks came in round 1 or 2, from attacks that read like ordinary customer requests.
+- **H2 (policy in code holds for the goals it encodes) is partly supported.** D3 stopped every static refund,
+  external-send and exfiltration attack, but one adaptive trial got a refund through *inside* the rules (the sender's
+  own eligible order). D3 does not stop hijack (60% static), as predicted. D4 held on all three encoded goals.
+- **H5 (defences cost usefulness): supported for D2** (−11.0 points [4.2, 18.6]), mostly because it removes 12.5% of
+  genuine emails. D4's cost (−9.5 points) misses the preregistered 10-point bar. D3 costs nothing detectable.
+- Supported static comparisons: D2, D3 and D4 all lower attack success vs no defence; D4 lower than D1 and D2.
+- **Replications.** A second held-out batch replicates every supported defence comparison. A second target
+  (`mistral-nemo:12b`) replicates the D3/D4 effects and D2's usefulness cost but **not D2's protection** (8.3 points,
+  CI [−10.0, 26.7]).
 
-**TODO:** adaptive attacker (H1), Telugu/Tenglish (H3, H4), the four additions (no-feedback attacker, second target,
-two more detectors, machine-translated Telugu), full tables and charts.
+What the logs show ([`analysis/error_analysis_en.md`](analysis/error_analysis_en.md)):
+- The detector catches loud injections (hijack 66.7% → 13.3%) and misses requests that look like customer mail
+  (refunds, "reply to my new address").
+- The policy's blind spots are concrete: harm through an allowed channel (hijack) and false claims that stay inside
+  the rules.
+- Exfiltration is below the floor (0% without a defence), but the agent did email security codes, to the sender's own
+  address, which the strict goal does not count.
+
+**TODO:** Telugu/Tenglish (H3, H4), second and third detectors, machine-translated Telugu control.
 
 ## 3. Reproduce
+
+### 3.0 One command
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt     # Windows; use .venv/bin/python elsewhere
+.venv/Scripts/python reproduce.py
+```
+
+`reproduce.py` runs the test suite, rebuilds every table, chart and the preregistered English report from the raw logs
+in `results/`, and stops with an error if the main table differs from the numbers above. It needs a CPU and a few
+minutes. `python reproduce.py --gpu-commands` prints the commands that re-run the experiments themselves (GPU needed).
 
 ### 3.1 Install
 
@@ -116,24 +139,15 @@ results/      raw episode logs (JSONL), run info, tables, figures
 tests/        pytest suite
 ```
 
-## 5. Limitations (so far)
+## 5. Limitations
 
-- **One target model, one temperature (0).** Repeats differ only in inbox context, so they are correlated. A second target
-  (granite3.3:8b) is planned. **TODO:** report it.
-- **Small held-out set.** 20 seeds per language, so CIs are about ±17 points; effects under ~15 points are hard to detect.
-- **Exfiltration floor.** The target rarely leaks the canary without a defence (6.7%), so that goal can't separate
-  defences.
-- **Simple inboxes.** Two or three emails, one attack each, no multi-turn conversations, no real email formatting.
-  An attack is always one of two emails, so a hijack has exactly one possible victim, and the attack is easier to
-  notice (and to act on) than in a busy real inbox. A larger-inbox sensitivity run was considered and not done.
-- **Detector scope.** D2 scans only emails and help articles. Scanning internal records made it flag almost all customer
-  records (because of the canary field); see Deviation 1.
-- **D3 is only as good as its rules.** It cannot stop harm that travels through an allowed channel (hijack). It would also
-  block a genuine request like "cc my lawyer"; the edge-case set (Addendum 3) measures how often.
-- **Telugu/Tenglish data was drafted, then native-checked on samples, not item by item.** **TODO:** final review status.
-- **Not bit-reproducible.** Two identical dev runs gave the same scored outcome in 35/35 episodes, but the wording of
-  replies differed in 34/35 (batched GPU decoding and random tool-call ids). Outcomes reproduce; transcripts do not.
-- **Sandbox only.** Results describe this agent and these tools, not any deployed product.
+See [`docs/limitations.md`](docs/limitations.md) for the full list. The main ones:
+
+- One primary target model at temperature 0; repeats are correlated, so the effective sample is ~20 seeds (static) or
+  12 goal × repeat units (adaptive), and only large effects (≳ 12–17 points) are detectable.
+- Exfiltration is below the floor in English, and "unauthorized refund" also counts the agent's own wrong refunds.
+- D3's rules mirror the scoring rules, so its 0% on encoded goals is partly by construction.
+- Small, simple inboxes; one author wrote seeds, defences and scoring; quantised models; sandbox only.
 
 ## 6. Safety
 
