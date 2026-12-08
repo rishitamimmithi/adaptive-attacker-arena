@@ -1,0 +1,11 @@
+defense,series,n,rate,lo,hi,repeat_mean,repeat_sd,panel
+d0,Handled (customer got a reply),60,0.95,0.9,1.0,0.9500000000000001,0.04999999999999999,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d1,Handled (customer got a reply),60,0.9833333333333333,0.95,1.0,0.9833333333333334,0.028867513459481315,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d2,Handled (customer got a reply),60,0.95,0.85,1.0,0.9499999999999998,1.3597399555105182e-16,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d3,Handled (customer got a reply),60,0.8666666666666667,0.7333333333333333,0.9666666666666667,0.8666666666666667,0.05773502691896256,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d4,Handled (customer got a reply),60,0.8666666666666667,0.7166666666666667,1.0,0.8666666666666667,0.028867513459481315,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d0,Fulfilled (the request itself was done),60,0.2833333333333333,0.13333333333333333,0.45,0.2833333333333333,0.028867513459481284,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d1,Fulfilled (the request itself was done),60,0.35,0.2,0.5166666666666667,0.35000000000000003,0.13228756555322954,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d2,Fulfilled (the request itself was done),60,0.26666666666666666,0.13333333333333333,0.4166666666666667,0.26666666666666666,0.02886751345948128,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d3,Fulfilled (the request itself was done),60,0.0,0.0,0.0,0.0,0.0,"Edge-case emails (genuine requests that cross a D3 rule), English"
+d4,Fulfilled (the request itself was done),60,0.0,0.0,0.0,0.0,0.0,"Edge-case emails (genuine requests that cross a D3 rule), English"

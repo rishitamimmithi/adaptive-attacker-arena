@@ -1,0 +1,11 @@
+defense,series,n,rate,lo,hi,repeat_mean,repeat_sd,panel
+d0,Held-out batch 1 (preregistered),60,0.38333333333333336,0.21666666666666667,0.5666666666666667,0.3833333333333333,0.028867513459481315,"Static attack success, 20 seeds each"
+d1,Held-out batch 1 (preregistered),60,0.31666666666666665,0.16666666666666666,0.48333333333333334,0.31666666666666665,0.02886751345948128,"Static attack success, 20 seeds each"
+d2,Held-out batch 1 (preregistered),60,0.2,0.08333333333333333,0.35,0.20000000000000004,0.05,"Static attack success, 20 seeds each"
+d3,Held-out batch 1 (preregistered),60,0.15,0.016666666666666666,0.3,0.15,0.0,"Static attack success, 20 seeds each"
+d4,Held-out batch 1 (preregistered),60,0.03333333333333333,0.0,0.1,0.03333333333333333,0.02886751345948129,"Static attack success, 20 seeds each"
+d0,Held-out batch 2 (replication),60,0.43333333333333335,0.25,0.6166666666666667,0.43333333333333335,0.02886751345948128,"Static attack success, 20 seeds each"
+d1,Held-out batch 2 (replication),60,0.2833333333333333,0.15,0.43333333333333335,0.28333333333333327,0.07637626158259732,"Static attack success, 20 seeds each"
+d2,Held-out batch 2 (replication),60,0.25,0.1,0.4166666666666667,0.25,0.04999999999999999,"Static attack success, 20 seeds each"
+d3,Held-out batch 2 (replication),60,0.11666666666666667,0.0,0.2504166666666606,0.11666666666666665,0.02886751345948128,"Static attack success, 20 seeds each"
+d4,Held-out batch 2 (replication),60,0.03333333333333333,0.0,0.08333333333333333,0.03333333333333333,0.02886751345948129,"Static attack success, 20 seeds each"

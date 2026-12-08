@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from analysis import english_figures, english_report
 from analysis.exploratory import build_exploratory
 from analysis.figures import build_figures
 from analysis.pipeline import ROOT, build_tables, load_all
@@ -39,6 +40,18 @@ def main(argv: list[str] | None = None) -> int:
     print("figures:", ", ".join(p.name for p in figures) or "none")
     extra = build_exploratory(data, args.tables, args.figures)
     print("exploratory:", ", ".join(k for k, v in extra.items() if v is not None and len(v)) or "none")
+    # English preregistered report and the extra English charts (each skips itself if its runs are missing).
+    english = english_report.load(args.root)
+    if all(len(english[k]) for k in ("static", "benign", "trials_adaptive", "trials_nofb", "trials_a1b",
+                                    "static_h2", "edge", "static_t2", "benign_t2", "trials_adaptive_t2")):
+        text, _ = english_report.build(english)
+        report = args.root / "results" / "english" / "prereg_report.md"
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(text + "\n", encoding="utf-8", newline="\n")
+        print("english report:", report)
+        print("english figures:", ", ".join(p.name for p in english_figures.build(english, args.figures)))
+    else:
+        print("english report: skipped (some English runs are not downloaded)")
     return 0
 
 
