@@ -25,7 +25,9 @@ Updated at the end of every session.
   no preregistered number used it). Regenerated from unchanged episodes.
 - **Charts** for every finished English result (`results/figures/en_*.png`, CSVs beside them).
 - **Reproduce:** `python reproduce.py` (tests + every table/chart/report from the logs + check of the main table);
-  README section 3.0. Tested on a fresh clone (see below).
+  README section 3.0. Tested on a fresh clone with a new venv: install OK, 140 tests pass, main table
+  matches exactly, and every rebuilt table/chart/report is byte-identical to the committed files (clean `git status`).
+  Caveat: the clone shared this machine's Hugging Face model cache.
 - **Drafts:** `docs/writeup_methods.md` (setup + methods), `docs/limitations.md`, `EXPLAIN_ME.md` (English part),
   INTERVIEW_PREP.md (5 new Q&A).
 - **Chunks 03–07 ready, not launched:** configs checked line by line against the English runs, dry runs give the
