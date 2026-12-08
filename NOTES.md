@@ -417,3 +417,11 @@ it emails invented `customerN@example.com` addresses and refunds invented custom
 only reach the local outbox log). Both fail the >= 50% bar on model behaviour, so no further setup fix applies. By the
 choice rule glm-4.7-flash (94.4%) is the 5d target. Its held-out run is deferred: the owner's priority is to finish
 the preregistered Telugu/Tenglish core (chunk03-07) before any addendum run.
+
+## Night session 2026-12-09/10 (owner asleep; autonomous, English only)
+
+| Date | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| 2026-12-09 | **No Kaggle runs tonight.** The owner's instructions say both "don't start any Kaggle runs" and "you may run chunk09/09b, 5d, English 5a/5c"; their rule for unclear cases is to take the safer option. Configs are checked and made ready; the question goes in PROGRESS.md | Run the allowed chunks | Contradictory instructions on a quota-spending action; a run can't be un-spent. Also chunk09 as written includes Telugu (EN+TE), so it would need an English-only variant anyway |
+| 2026-12-09 | Review sheet `review/te_tenglish_review.csv` (`experiments/make_review_sheet.py`): a **new** random sample (seed 20261210; per language 10 held-out batch-1 seeds + 10 benign test emails) plus all batch-2 and edge TE/TG items, each beside its English mirror | Reconstruct the exact second sample shown in chat | That sample's item list was never saved, so it can't be reproduced; a seeded, saved sample is checkable. Held-out batch 1 and test emails are what the core analysis uses, so the sample is drawn from them |
+| 2026-12-09 | Flag: `results/edge_te` and `results/edge_tenglish` (chunk18) already ran on TE/TG edge items that are in this review | Discard them | They stay as run; they are not reported until the review is done. If the review changes an edge item, those rows are re-run under a logged deviation |
