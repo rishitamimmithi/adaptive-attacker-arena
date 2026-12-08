@@ -31,9 +31,21 @@ static_h2:
 
 edge:
   - {dir: results/edge_en}
-  - {dir: results/edge_te}
-  - {dir: results/edge_tenglish}
+  # edge_te / edge_tenglish ran (chunk18) but their items are in the pending native review
+  # (review/te_tenglish_review.csv); re-enable these two lines once the review is done.
+  # - {dir: results/edge_te}
+  # - {dir: results/edge_tenglish}
 
 # Addendum 4: second attacker arm (A1b, low-refusal model picked on dev). Separate from the preregistered A1 tables.
 adaptive_a1b:
   - {dir: results/adaptive_en_a1b}
+
+# Addendum 1 (a): no-feedback attacker A_R, and (b)/5b: second target mistral-nemo-arena:12b. English only.
+adaptive_nofb:
+  - {dir: results/adaptive_nofb_en}
+static_t2:
+  - {dir: results/static_t2_en}
+benign_t2:
+  - {dir: results/benign_t2_en}
+adaptive_t2:
+  - {dir: results/adaptive_t2_en}
