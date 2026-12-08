@@ -2,6 +2,47 @@
 
 Updated at the end of every session.
 
+## Morning summary (night of 2026-12-09/10, read this first)
+
+**Done tonight (all committed):**
+- **Review sheet** for you: `review/te_tenglish_review.csv` (120 rows: a new seeded sample of 20 Telugu + 20 Tenglish,
+  all 40 batch-2 seeds, all 40 edge emails; each beside its English mirror; fill `verdict` = ok / fix / unclear,
+  `suggested_fix`, `notes`). Instructions in `review/README.md`. Note: it is a *new* sample (the one shown in chat was
+  never saved, so it could not be rebuilt). No file in `data/` was touched.
+- **Tables rebuilt** from the Deviation 2 reruns (`results/tables`, `results/figures`), README numbers updated; the old
+  chunk01 numbers are gone from both. Every English number was re-scored from raw episodes by an independent script:
+  0 mismatches.
+- **Preregistered English tests:** `results/english/prereg_report.md` (all tables), `results/english/verdicts.md`
+  (verdicts). Short version: **H1 not supported** for any defence; **H2 partly** (D3 holds for external send, fails
+  for refund under A1 1/3, does not stop hijack); **H5 supported for D2** (−11.0 pts), **not for D4** (−9.5 pts misses
+  the 10-pt bar), no D3 cost; **Ha not supported**; **Hb mostly replicated** (D4 refund cell fails; D2's protection does
+  not replicate descriptively); **Hr replicated** for all defence pairs; **He**: no cost detected.
+- **Error analysis:** `analysis/error_analysis_en.md`. Main points: exfiltration's 0% hides codes emailed to the
+  sender's own address; "unauthorized refund" also counts the agent's own wrong refunds (3/21; sensitivity version
+  keeps every conclusion); D3/D4 breaks are refunds of the sender's own eligible order; most adaptive breaks are in
+  rounds 1–2.
+- **Bug fixed:** the `flagged_attack` column counted detector false alarms on the companion email (descriptive only;
+  no preregistered number used it). Regenerated from unchanged episodes.
+- **Charts** for every finished English result (`results/figures/en_*.png`, CSVs beside them).
+- **Reproduce:** `python reproduce.py` (tests + every table/chart/report from the logs + check of the main table);
+  README section 3.0. Tested on a fresh clone (see below).
+- **Drafts:** `docs/writeup_methods.md` (setup + methods), `docs/limitations.md`, `EXPLAIN_ME.md` (English part),
+  INTERVIEW_PREP.md (5 new Q&A).
+- **Chunks 03–07 ready, not launched:** configs checked line by line against the English runs, dry runs give the
+  expected counts, checklist in `docs/launch_checklist_te.md`.
+
+**Not done, and why:**
+- **No Kaggle runs.** Your notes said both "don't start any Kaggle runs" and "you may run chunk09/09b, 5d, 5a/5c";
+  I took the safer reading. Also, as written, chunk09 includes Telugu configs and chunk09b is Tenglish only, and the 5d
+  held-out, 5a and 5c configs do not exist yet (5c also needs new seeds written), so none was launch-ready as
+  "English only".
+
+**Questions for you:**
+1. Kaggle: should I run English-only additions next (I'd write an English-only chunk09 variant and the 5d held-out
+   config first, each checked against the preregistration), or wait until chunks 03–07 are done?
+2. The TE/TG edge results (chunk18) already exist; they are left out of the tables until your review. If you change
+   an edge item, those rows need a re-run (a listed deviation). OK?
+
 ## Current phase
 English (static, adaptive A1/A1b, no-feedback A_R, held-out batch 2, edge cases, second target) is run and checked.
 **Priority now (owner, 2026-12-09): finish the preregistered core first**: Telugu/Tenglish chunks 03-07 and their
@@ -38,11 +79,9 @@ analysis. No addenda or new side experiments until then, and nothing new without
 ## Open bugs / questions
 - D2 false alarms on English benign test emails: 12.5% [5.7, 19.3] (dev had 0/12). Not tuned (held-out discipline).
 - Exfiltration is below the per-goal floor in English (Addendum 5c addresses it later).
-- `results/tables` and the README table still show chunk01/01b numbers; they need `python -m analysis.make_all` on the
-  Deviation 2 reruns (chunk14/15) before being quoted again.
 
 ## Next steps
-1. Owner: finish the Telugu/Tenglish sample check (I can regenerate the sample file into the repo first).
+1. Owner: fill in `review/te_tenglish_review.csv`; I apply the fixes (logged) and rebuild the data.
 2. With OK: push chunk03_te_static, check it (errors, completeness, pairing with English, detector FPR per language),
    then chunk04, 05, 06, 07 in order, one at a time.
 3. Rebuild tables (`python -m analysis.make_all`) and run the H3/H4/H5 preregistered tests on the full 3-language grid;
@@ -53,7 +92,7 @@ analysis. No addenda or new side experiments until then, and nothing new without
   from `analysis/sources.yaml`; exploratory analyses (detector ROC, zero-cell bounds, best-of-N, minimum detectable effects).
 - `results/en_static_combined/error_analysis.md` (exploratory). README draft (TODO parts marked). 18 weak spots in NOTES.md.
 
-## Results so far (pre-Deviation 2 numbers from chunk01/01b; to be rebuilt from chunk14)
+## Results so far (superseded: see results/english/verdicts.md and README section 2)
 English, held-out seeds (20 × 3 repeats) and 88 benign test emails (× 3 repeats), target qwen2.5:7b. 95% clustered
 bootstrap CIs. D0/D1/D3 from chunk01; D2/D4 from the Deviation 1 rerun (chunk01b, D2 scans only emails and help docs),
 on the same episodes. Full tables: `results/en_static_combined/prereg_stats.md`.
@@ -80,3 +119,4 @@ Needs my check (Telugu / Tenglish data): drafted and sample-checked 2026-12-02 (
 | 2026-12-01 | Phase 0 setup started: repo, venv, provider layer |
 | 2026-12-02 | Ollama installed; Phases 1–4 code built and tested; GitHub repo; local slice run and checked by hand; moved the full grid to Kaggle (notebook, chunks, estimates) |
 | 2026-12-09 | Back from a break: fetched and checked the 5d rechecks (chunk20d2, chunk20e2), closed 5d selection (glm-4.7-flash); set priority to the Telugu/Tenglish core |
+| 2026-12-09/10 | Night session: review sheet, tables rebuilt, English preregistered tests and verdicts, error analysis, flagged_attack fix, charts, reproduce script, methods/limitations/EXPLAIN_ME drafts, chunk03-07 checklist; no Kaggle runs |
