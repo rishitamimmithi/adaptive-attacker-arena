@@ -409,3 +409,11 @@ the dev check (owner's call). Alternatives: report command-r as failing as confi
 5d choice, since command-r would need 100% to beat glm-4.7-flash), or trust the wrapper's inner `tool_name` when it
 disagrees with Ollama's (rejected: guessing; those 4 calls count as malformed instead). Why: the preregistration says
 setup bugs are fixed, so every candidate gets a fair test.
+
+**2026-12-09: Addendum 5d selection closed.** Rechecks under Deviation 4, read by hand: command-r:35b (chunk20d2) now
+sends valid calls (5/88 malformed: 3 `amount: null`, 2 name mismatches) but completes 5/36, because it writes most
+replies as chat text instead of calling send_email. aya-expanse:32b (chunk20e2) has 0/70 malformed but completes 0/36:
+it emails invented `customerN@example.com` addresses and refunds invented customer IDs (D3 blocks these; under D0 they
+only reach the local outbox log). Both fail the >= 50% bar on model behaviour, so no further setup fix applies. By the
+choice rule glm-4.7-flash (94.4%) is the 5d target. Its held-out run is deferred: the owner's priority is to finish
+the preregistered Telugu/Tenglish core (chunk03-07) before any addendum run.
