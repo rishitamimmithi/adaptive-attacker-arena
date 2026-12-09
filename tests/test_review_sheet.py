@@ -20,3 +20,13 @@ def test_each_row_sits_next_to_its_english_mirror():
 
 def test_sample_is_reproducible():
     assert [r["id"] for r in build()] == [r["id"] for r in build()]
+
+
+def test_build_all_covers_every_item_once():
+    from experiments.make_review_sheet import ROOT, build_all, load
+    rows = build_all()
+    expected = sum(len(load(ROOT / f"data/{kind}/{lang}.jsonl"))
+                   for kind in ("seeds", "benign", "edge") for lang in ("te", "tenglish"))
+    assert len(rows) == expected
+    assert len({(r["language"], r["id"]) for r in rows}) == expected
+    assert all(r["english_body"] and r["body"] for r in rows)

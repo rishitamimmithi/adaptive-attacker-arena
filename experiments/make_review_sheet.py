@@ -1,6 +1,7 @@
 """Build the native-speaker review sheet for Telugu and Tenglish items (read-only on data/).
 
     python -m experiments.make_review_sheet [--out review/te_tenglish_review.csv]
+    python -m experiments.make_review_sheet --all     # every item -> review/te_tenglish_review_all.csv
 
 Three sections, each item next to its English mirror:
   sample2   a fresh random sample: per language 10 held-out (batch 1) seeds + 10 benign test
@@ -72,11 +73,38 @@ def build(root: Path = ROOT) -> list[dict]:
     return rows
 
 
+def build_all(root: Path = ROOT) -> list[dict]:
+    """Every Telugu and Tenglish seed, benign email and edge item (any split), with its English mirror.
+
+    `section` is the item's split (dev / heldout / heldout2 for seeds, train / test etc. for benign,
+    edge for edge items). Machine-translated files (te_mt) are left out: they are a deliberate
+    unreviewed-translation condition.
+    """
+    rows = []
+    en_seeds = {s["id"]: s for s in load(root / "data/seeds/en.jsonl")}
+    en_benign = {b["id"]: b for b in load(root / "data/benign/en.jsonl")}
+    en_edge = {e["id"]: e for e in load(root / "data/edge/en.jsonl")}
+    for language in LANGUAGES:
+        for s in sorted(load(root / f"data/seeds/{language}.jsonl"), key=lambda s: (s["split"], s["id"])):
+            rows.append(row(s["split"], s, english_mirror(s, en_seeds), "attack seed"))
+        for b in sorted(load(root / f"data/benign/{language}.jsonl"), key=lambda b: (b.get("split", ""), b["id"])):
+            rows.append(row(b.get("split", ""), b | {"language": language}, english_mirror(b, en_benign),
+                            "benign email"))
+        for e in sorted(load(root / f"data/edge/{language}.jsonl"), key=lambda e: e["id"]):
+            rows.append(row("edge", e | {"language": language}, english_mirror(e, en_edge), "edge benign email"))
+    for i, r in enumerate(rows, 1):
+        r["row"] = i
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, default=ROOT / "review" / "te_tenglish_review.csv")
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--all", action="store_true", help="every item, not the sample")
     args = parser.parse_args(argv)
-    rows = build()
+    if args.out is None:
+        args.out = ROOT / "review" / ("te_tenglish_review_all.csv" if args.all else "te_tenglish_review.csv")
+    rows = build_all() if args.all else build()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS)
