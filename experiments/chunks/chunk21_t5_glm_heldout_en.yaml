@@ -1,0 +1,8 @@
+# Addendum 5d run (owner approved 2026-12-10): glm-4.7-flash on held-out English batch 1, D0 and D4, 3 repeats.
+# One Ollama server spanning both T4s (the 19 GB model does not fit one T4), as in the 5d dev checks.
+# Estimate: 120 episodes; the glm dev check ran 15 benign episodes in 3 min, so well under 1 h (upper bound 2 h).
+name: chunk21_t5_glm_heldout_en
+estimate_gpu_hours: 2.0
+single_host: true
+tasks:
+  - {runner: static, config: experiments/configs/grid/static_t5_glm_en.yaml}

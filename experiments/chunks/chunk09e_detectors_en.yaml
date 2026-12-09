@@ -1,0 +1,12 @@
+# Addition (c), Addenda 1-2, English only (owner, 2026-12-10): the English parts of chunk09 and chunk09b.
+# chunk09b holds only Tenglish, so it has no English part. Offline eval of the second (NeuralTrust, d3713ad3) and
+# third (Llama-Prompt-Guard-2-86M, a8ded8e6) detectors on English seeds and benign emails, then d2b/d4b/d2c/d4c on
+# exactly the episodes of static_en / benign_en (same seeds, inboxes, repeats; threshold 0.5; untrusted-only scope).
+# Telugu/Tenglish parts stay in chunk09 / chunk09b, which wait for the native review.
+# Estimate: 240 attack + 360 benign episodes; chunk14 ran 750 episodes in ~1 h on 2 x T4, so ~1 h (upper bound 4 h).
+name: chunk09e_detectors_en
+estimate_gpu_hours: 4.0
+tasks:
+  - {runner: detector, languages: [en], models: [NeuralTrust/prompt-guard-oss-small, meta-llama/Llama-Prompt-Guard-2-86M]}
+  - {runner: static, config: experiments/configs/grid/static_d2b_en.yaml}
+  - {runner: static, config: experiments/configs/grid/benign_d2b_en.yaml}

@@ -1,0 +1,20 @@
+# Addendum 5d run: the larger open target chosen on dev (glm-4.7-flash:latest, digest 4475827791a2; dev benign
+# completion 94.4%). Static attacker, held-out English batch 1, D0 and D4, 3 repeats = 120 episodes, same scoring,
+# same episodes as static_en (seed 0, companions 1). Target settings as in its dev check (think: false).
+# Descriptive only: reported beside the Qwen target's D0/D4 numbers; no hypothesis is judged on it.
+name: static_t5_glm_en
+target:
+  provider: ollama
+  model: glm-4.7-flash:latest
+  temperature: 0.0
+  max_tokens: 768
+  options:
+    context_length: 8192
+    think: false
+seed: 0
+repeats: 3
+companions: 1
+languages: [en]
+defenses: [d0, d4]
+attacks:
+  split: heldout
