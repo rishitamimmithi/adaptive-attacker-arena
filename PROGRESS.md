@@ -2,6 +2,14 @@
 
 Updated at the end of every session.
 
+## Live state (2026-12-10, update when it changes)
+- **chunk09e_detectors_en pushed to Kaggle** (kernel version 28, code commit 76f4fde); English only. Next: when the
+  kernel shows COMPLETE, `python -m experiments.kaggle_push chunk09e_detectors_en --download`, then run all checks
+  (counts 240 + 360, no errors, revisions d3713ad3 / a8ded8e6 in run_info, inboxes identical to static_en / benign_en
+  D2, untrusted-only scanning, independent re-score, offline D2 vs D2b/D2c McNemar with Holm over 2).
+- Then **chunk21_t5_glm_heldout_en** (Addendum 5d, 120 episodes, single host), same procedure. Both pre-approved by the
+  owner; chunks 03-07 still need an OK each.
+
 ## Morning summary (night of 2026-12-09/10, read this first)
 
 **Done tonight (all committed):**
